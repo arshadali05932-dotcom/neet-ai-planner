@@ -259,9 +259,9 @@ function dayFocusHTML(entry){
 function dayPracticeHTML(entry){return entry.practice.map(x=>'<div class="task"><b>'+esc(x)+'</b></div>').join('')}
 function ensureSuggestedRoutines(){
  state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];
- if(state.routineTemplateVersion==='655-routine-v2')return;
+ if(state.routineTemplateVersion==='655-routine-v3')return;
  const legacyDone=new Set();
- if(state.routineTemplateVersion==='655-routine-v1'){
+ if(['655-routine-v1','655-routine-v2'].includes(state.routineTemplateVersion)){
   state.routineBlocks.forEach(x=>{if(x.suggested&&x.done)legacyDone.add(x.date+'||'+x.activity)});
   state.routineBlocks=state.routineBlocks.filter(x=>!x.suggested);
  }
@@ -269,7 +269,7 @@ function ensureSuggestedRoutines(){
  const add=(date,startTime,endTime,activity,subject,type,target,extra)=>{
   if(existingSuggested.has(date))return;
   const block={id:'suggested-'+date+'-'+state.routineBlocks.length,date,startTime,endTime,activity,subject,type,target,extra,done:legacyDone.has(date+'||'+activity),suggested:true};
-  state.routineBlocks.push(block);existingSuggested.add(date);
+  state.routineBlocks.push(block);
  };
  const plan=integratedSchedule();
  for(let d=MASTER_START;d<=MASTER_END;d=addDays(d,1)){
@@ -305,7 +305,7 @@ function ensureSuggestedRoutines(){
    add(d,'17:00','17:30','Prayer / rest','General','Break','30 minutes','Edit to local prayer times');
   }
  }
- state.routineTemplateVersion='655-routine-v2';
+ state.routineTemplateVersion='655-routine-v3';
 }
 function ensureIntegratedTests(){
  state.tests=Array.isArray(state.tests)?state.tests:[];
