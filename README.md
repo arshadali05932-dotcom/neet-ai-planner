@@ -4,12 +4,13 @@ A local-first NEET preparation workspace seeded from the supplied `NEET_2027_Tra
 
 ## Included in this build
 - **655 lecture records** across Physics, Physical Chemistry, Inorganic Chemistry, Organic Chemistry, Botany and Zoology.
-- **181 date-wise planner rows**, covering 3 November 2026 to 2 May 2027.
+- **181 date-wise planner rows**, rebased to 1 December 2026 through 30 May 2027 (same 28-day shift across the original plan).
 - **26 weekly plans**, **7 monthly milestone plans** and **26 planned tests**.
 - Day / Week / Month calendar views, with weekly subject focus and monthly milestones.
 - Lecture search, subject filter and per-lecture status tracking.
 - R+1, R+7 and R+21 revision cues with revision completion tracked separately from lecture completion.
-- Custom study blocks with date, time, duration, subject, block type and notes.
+- A separate night-before Daily Routine builder with start/end time, task, subject, activity type, target/quantity, Extra notes, and completion status.
+- Routine blocks are stored locally and included in JSON backup/restore.
 - Test-result entry for attempted, correct, incorrect, score, accuracy and weak-topic notes.
 - CSV export for the lecture inventory and JSON backup / restore for local progress.
 - Responsive layout for desktop, tablet (including Xiaomi Pad 6 landscape) and phone.
@@ -33,7 +34,7 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 ## Important limitations
 - 2 May 2027 is a provisional planning endpoint, not an official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
-- Seed lecture rows do not contain a complete clock-time timetable. Custom blocks can be assigned start times and durations.
+- Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
 - Backlog rescheduling is not yet a fully automated algorithm. The local command helper can add pending lecture blocks to the next day, but does not rebalance subject load or protect revision/test windows.
 - The command assistant is rule-based local logic, not a connected ChatGPT model.
 - Offline caching starts after the first successful online load. Browser storage can still be cleared by the operating system/browser.
@@ -47,15 +48,12 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - Added app-shell service-worker caching for offline reopening after first load.
 
 
-## Smart Upgrade V2 (preview)
+## Current primary planner
 
-A separate V2 workspace is available at `/v2/` after GitHub Pages deploys this branch to the default branch. It does not overwrite the original planner.
+The upgraded V2 workspace is now loaded from the main GitHub Pages homepage. The previous planner entry page is preserved at `/legacy.html`; its browser data is not deleted.
 
-V2 adds:
-- A separate local data store, leaving the original planner's browser data untouched.
-- Daily, weekly and monthly calendar navigation.
-- Lecture status updates with R+1, R+7 and R+21 revision cues generated on completion.
-- A conservative backlog action that proposes moving only one overdue entry at a time and protects planned test dates.
-- Test-result entry, subject progress, CSV export and JSON backup/restore.
+The December restart shifts the original 3 November 2026–2 May 2027 schedule forward by 28 days: **1 December 2026–30 May 2027**. Lecture IDs, catalogue rows, completion timestamps and already-scored test history are preserved. Planned dates and unscored scheduled tests are shifted; the original seed data file remains unchanged.
 
-Important: V2 is an isolated first implementation. Import your downloaded JSON backup through **Backup & Settings → Import backup** and review the imported counts before relying on it. Because the original backup format may differ, the importer merges recognizable lecture records and known progress arrays; it cannot guarantee every legacy field will transfer. Keep the original planner and its backup unchanged until V2 has been checked on your device. The weekly/monthly summaries use seed-data fields when present; verify that all 655 lecture rows load before use.
+The current planner adds the Daily Routine tab for planning the next day by time slot. Each entry supports start/end time, task/activity, subject, type, target/quantity, an Extra column and done/pending status. Routine blocks are included in JSON backups.
+
+Before using the new workspace with previous progress, open `/legacy.html`, download the old planner's full JSON backup, then return to **Backup & Settings → Import backup** in the upgraded planner. The importer recognizes the legacy lecture records and shifts old scheduled dates to the new plan while keeping actual completion dates unchanged. Keep a copy of the original backup until the imported counts and progress look correct.
