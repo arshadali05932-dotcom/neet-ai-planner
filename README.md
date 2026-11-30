@@ -4,7 +4,7 @@ A local-first NEET preparation workspace seeded from the supplied `NEET_2027_Tra
 
 ## Included in this build
 - **655 lecture records** across Physics, Physical Chemistry, Inorganic Chemistry, Organic Chemistry, Botany and Zoology.
-- **181 date-wise planner rows**, rebased to 1 December 2026 through 30 May 2027 (same 28-day shift across the original plan).
+- **131 non-Sunday study dates**, 1 December 2026 through 1 May 2027, with all 655 source entries reassigned at exactly five per study day.
 - **26 weekly plans**, **7 monthly milestone plans** and **26 planned tests**.
 - Day / Week / Month calendar views, with weekly subject focus and monthly milestones.
 - Lecture search, subject filter and per-lecture status tracking.
@@ -32,10 +32,10 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - The repository is public. The compressed study plan is included in the repository; do not add passwords, API keys or private personal data.
 
 ## Important limitations
-- 30 May 2027 is a provisional planning endpoint after the 28-day restart shift, not an official NEET UG 2027 exam date.
+- 2 May 2027 is a provisional revision/mock target used for planning, not an asserted official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
 - Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
-- Backlog rescheduling is not yet a fully automated algorithm. The local command helper can add pending lecture blocks to the next day, but does not rebalance subject load or protect revision/test windows.
+- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 10-hour study budget is a working target.
 - The command assistant is rule-based local logic, not a connected ChatGPT model.
 - Offline caching starts after the first successful online load. Browser storage can still be cleared by the operating system/browser.
 - ChatGPT API integration is not included. Never place an API key in public browser code; a future API integration needs a secure server-side component and separate API billing.
@@ -48,48 +48,42 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - Added app-shell service-worker caching for offline reopening after first load.
 
 
-## Batch-wise backlog plan (added 1 December 2026)
+## Unified 655-entry master plan (1 December 2026 update)
 
-A separate **Batch & Backlog** tab records the user's current batch inventory as supplied on 1 December 2026: 530 listed video lessons, 296 exercise sets and 878 notes/PDF items across six subject streams. The last active chapter in each teacher's list is initially marked **Live**; earlier video chapters default to **Backlog**. PDF-only resources are listed separately and are not counted as video lessons.
+The Dashboard, Timetable (day / week / month) and Study Plan now use one date-wise master schedule built from the six original Yakeen NEET 2.0 lecture-planner PDFs. There is no second 530-video/490-backlog counter in the main plan.
 
-The suggested parallel routine is to keep up with every live batch lecture and its same-day DPP, while targeting up to four recorded backlog videos on study days (Physics, Chemistry, Botany and Zoology). Sunday is reserved for a test, analysis and catch-up. The initial estimate is approximately 123 study days / 21 weeks for 490 videos currently marked backlog at an average of four per study day; actual duration will change as the user marks chapters cleared or adjusts the target. This is a planning estimate, not an official batch calendar.
+Verified source inventory:
+- Physics: 219 (Manish Raj Sir)
+- Physical Chemistry: 80 (Sudhanshu Kumar Sir)
+- Inorganic Chemistry: 57 (Kunwar Om Pandey Sir)
+- Organic Chemistry: 81 (Pankaj Sijariya Sir)
+- Botany: 109 (Rupesh Chaudhary Sir)
+- Zoology: 109 (Dr. Akanksha Agarwal Ma’am)
+- **Total: 655 unique source entries across 89 normalized chapter groups.**
 
-## Current primary planner
+The restart window is 1 December 2026 through 1 May 2027. It contains 131 non-Sunday study days and 21 Sundays. The assignment engine allocates **exactly five source entries on every Monday–Saturday**, preserving each subject’s total and source lecture order. Every source ID is assigned once; completing an item changes its status but does not change the 655 total.
 
-The upgraded V2 workspace is now loaded from the main GitHub Pages homepage. The previous planner entry page is preserved at `/legacy.html`; its browser data is not deleted.
+Month-wise totals derived from those daily assignments:
+- December 2026: 135
+- January 2027: 130
+- February 2027: 120
+- March 2027: 135
+- April 2027: 130
+- 1 May 2027: 5
+- **Grand total: 655**
 
-The December restart shifts the original 3 November 2026–2 May 2027 schedule forward by 28 days: **1 December 2026–30 May 2027**. Lecture IDs, catalogue rows, completion timestamps and already-scored test history are preserved. Planned dates and unscored scheduled tests are shifted; the original seed data file remains unchanged.
+Weekly totals use Monday–Sunday boundaries: the first partial week (1–6 December) has 25 lectures; each complete six-day study week has 30; Sunday is the weekly test / analysis day. The final week (26 April–1 May) has 30.
 
-The current planner adds the Daily Routine tab for planning the next day by time slot. Each entry supports start/end time, task/activity, subject, type, target/quantity, an Extra column and done/pending status. Routine blocks are included in JSON backups.
+Daily execution includes the five exact source lecture/topic entries, NCERT active recall, linked MCQs/PYQs, spaced revision (R+1 / R+7 / R+21) and mistake-log work. A 10-hour focused-study budget is shown as a starting target; source PDFs do not provide individual video lengths, so adjust time blocks based on actual durations. Breaks, meals and prayer are additional.
 
-Before using the new workspace with previous progress, open `/legacy.html`, download the old planner's full JSON backup, then return to **Backup & Settings → Import backup** in the upgraded planner. The importer recognizes the legacy lecture records and shifts old scheduled dates to the new plan while keeping actual completion dates unchanged. Keep a copy of the original backup until the imported counts and progress look correct.
+Current live coaching should be attended according to the provider’s actual timetable. When it matches one of the 655 source entries, mark that same entry rather than creating a duplicate. The uploaded source inventory does not provide a reliable future live-class timetable or all next lecture numbers, so the app does not fabricate them. New genuinely additional lectures can be entered as custom tasks and remain separate from the 655-source KPI.
 
+If a planned lecture is not completed, it remains pending and appears as carry-forward backlog on later selected dates. It is not counted as a second lecture. Status, completion date, MCQ data, accuracy, revisions, tests and routine blocks remain stored locally. Download a full JSON backup before clearing browser data or moving devices.
 
-## Integrated NEET 2027 plan (1 December 2026 update)
+The date endpoint is a planning assumption around the user's May 2027 target, not a claim that NTA has announced the examination date. Recheck the official NEET UG 2027 syllabus and information bulletin when published.
 
-The Dashboard, Timetable (day/week/month) and Study Plan now read from one generated date-wise backlog schedule. The user's assumed exam target is **2 May 2027**; the first-pass backlog schedule runs from **1 December 2026 through 1 May 2027**.
-
-- Daily focused-study budget: **8 hours**.
-- Class 11 backlog: **490 video lectures** from the supplied six-teacher inventory. Adaptive allocation is 3 or 4 backlog videos per non-Sunday, distributed across available study days to complete the first pass by 1 May 2027.
-- Class 12/current live chapters: the last listed chapter for each teacher is held out of the backlog and shown as live. Attend the actual class and revise it the same day; the app does not invent live lecture counts or times.
-- Daily work includes NCERT active recall, MCQs/PYQs, daily revision, error-log review, and same-day live-class follow-through. Sunday is reserved for a NEET-pattern test, analysis and weak-topic revision.
-- Backlog video completion checkboxes are saved in the same local JSON backup as the rest of the planner.
-- The batch inventory uses only teacher, subject, chapter and video count. PDF-only resources, exercise counts and notes counts are excluded.
-
-The original 655-entry source tracker is retained in the Lectures area for reference and legacy progress; it is not counted in the new batch backlog completion metric. The integrated Dashboard and Timetable use the batch schedule. Existing Daily Routine blocks, prayer reminders and extra notes column remain available for clock-time planning. A suggested focused-hours split is 2.5 hours live class, 4–5 hours backlog videos, 1 hour NCERT, 1.5–2.5 hours MCQs/PYQs and 1 hour revision/error review; if live classes exceed the allowance, reduce backlog videos first.
-
-The date-wise adaptive allocation is a planning estimate based on the current inventory and assumed exam date, not a claim about the official NEET 2027 examination schedule. Recheck current live chapters and add actual new chapters/lecture counts as the batch advances.
-
-
-## Daily plan verification and revision
-
-The daily planner has been revised to an **11 focused-hour study-day target**. Four-video days allocate about 5 hours to backlog; three-video days allocate about 4 hours and use the freed time for additional MCQ/PYQ practice. A suggested distribution is 2.5 hours live classes, 4–5 hours backlog, 1 hour NCERT, 1.5–2.5 hours MCQs/PYQs and 1 hour revision/error review. Breaks, meals and prayer are additional, not counted as focused study.
-
-Each date now displays:
-1. Current batch chapter and teacher list (attend only classes actually scheduled by the coaching provider; revise the same day).
-2. Exact backlog chapter and lecture number, e.g. Video 3/15, with a completion checkbox.
-3. NCERT, MCQ/PYQ, revision and error-log tasks.
-
-Dashboard, Study Plan and the calendar's day view use the same date-based schedule generator. Weekly totals use Monday–Sunday boundaries, matching the Study Plan. The calendar day view also shows current-batch tasks. The other five subjects' exact next live lecture numbers and the coaching timetable were not included in the source inventory; these are not fabricated. Physics' supplied live point is Transverse wave in string, Lecture 4.
-
-Schedule arithmetic checked: 1 Dec 2026–1 May 2027 has 131 non-Sunday study days and 21 Sundays. 490 backlog videos distribute as 97 four-video days and 34 three-video days, totalling exactly 490. This is a planned first-pass allocation; it assumes videos can be completed within the allocated 4–5 backlog hours and should be adjusted if actual lecture durations are longer.
+## Release verification
+- The V2 JavaScript parses successfully after repairing the apostrophe that caused the blank Dashboard.
+- Dashboard, Day / Week / Month Timetable and Study Plan now read the same 655-entry date-wise source schedule.
+- The timetable no longer requests the removed 530-inventory fields.
+- The service-worker cache key is incremented so browsers can fetch the repaired app shell after reloading.
