@@ -26,7 +26,7 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v12';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v13';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Mohit Dadheech Sir (source PDF faculty: Kunwar Om Pandey Sir)','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
@@ -377,6 +377,15 @@ function revisionDone(id,on){const r=state.revisions.find(x=>x.id===id);if(r)r.d
 function resetV2(){if(!confirm('Reset only V2 data in this browser? Export a backup first.'))return;localStorage.removeItem(KEY);location.reload()}
 window.app={go,setBatchPlanDate,setDate,lectureDateMode,mode,shift,status,toggle,reschedule:safeReschedule,revisionDone,testField,addTest,backup,importBackup,exportCSV,filterLectures,resetV2,askAssistant,quickAsk,saveTutorConfig:persistTutorConfig,attachTutorImage,sendTutor,addCustomTask,customTaskDone,deleteCustomTask,addLecture,deleteCustomLecture,setRoutineDate,addRoutineBlock,routineDone,deleteRoutine,copyRoutine,addPrayerSchedule};
 async function init(){const has=restoreLocal();if(!has)await loadSeed();else{state.lectures=state.lectures.map(l=>({...l,subject:subjectFromId(String(l.id||''))==='Other'?(l.subject||'Other'):subjectFromId(String(l.id||''))}));}if(!state.tests.length){/* Tests are imported from the source workbook when available in a future data-pack revision. */}state.scheduleVersion='2026-12-01';state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];state.batchProgress=state.batchProgress&&typeof state.batchProgress==='object'?state.batchProgress:{};if(state.masterProgressReset!=='2026-12-01-no-watch-v1'){try{const prior=localStorage.getItem(KEY);if(prior&&!localStorage.getItem(KEY+'_pre_no_watch_backup'))localStorage.setItem(KEY+'_pre_no_watch_backup',prior)}catch(e){}state.lectures=state.lectures.map(l=>({...l,status:'Not Started',completionDate:'',mcq:0,accuracy:0}));state.masterProgressReset='2026-12-01-no-watch-v1'}ensureSourceLectureNumbers();assignMasterSchedule();ensureIntegratedTests();ensureSuggestedRoutines();save();render();if(state.masterScheduleError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">'+esc(state.masterScheduleError)+'</div>');if(state.seedError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">Seed catalogue could not be loaded: '+esc(state.seedError)+'. Check that the site is online and refresh. You can also import a compatible JSON backup.</div>');}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});init();
+function showFatalError(error){
+ const message=String(error&&error.stack||error&&error.message||error||'Unknown runtime error');
+ const view=$('#view');
+ if(view)view.innerHTML='<section class="card"><h2 style="color:#b33">Planner could not load</h2><p>The app hit a JavaScript runtime error. Your saved browser data has not been cleared.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff4f2;padding:12px;border-radius:8px">'+esc(message)+'</pre><button class="btn" onclick="location.reload()">Reload planner</button></section>';
+ const title=$('#pageTitle');if(title)title.textContent='Planner error';
+}
+window.addEventListener('error',e=>showFatalError(e.error||e.message));
+window.addEventListener('unhandledrejection',e=>showFatalError(e.reason));
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
+init().catch(showFatalError);
 })();
 </script></body></html>
