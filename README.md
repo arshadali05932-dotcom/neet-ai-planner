@@ -76,6 +76,20 @@ The Dashboard, Timetable (day/week/month) and Study Plan now read from one gener
 - Backlog video completion checkboxes are saved in the same local JSON backup as the rest of the planner.
 - The batch inventory uses only teacher, subject, chapter and video count. PDF-only resources, exercise counts and notes counts are excluded.
 
-The original 655-entry source tracker is retained in the Lectures area for reference and legacy progress; it is not counted in the new batch backlog completion metric. The integrated Dashboard and Timetable use the batch schedule. Existing Daily Routine blocks, prayer reminders and extra notes column remain available for clock-time planning. A suggested focused-hours split is approximately 2 hours live class, 2.5 hours backlog videos, 1 hour NCERT, 1.5 hours MCQs/PYQs and 1 hour revision/error review; if live classes exceed the allowance, reduce backlog videos first.
+The original 655-entry source tracker is retained in the Lectures area for reference and legacy progress; it is not counted in the new batch backlog completion metric. The integrated Dashboard and Timetable use the batch schedule. Existing Daily Routine blocks, prayer reminders and extra notes column remain available for clock-time planning. A suggested focused-hours split is 2.5 hours live class, 4–5 hours backlog videos, 1 hour NCERT, 1.5–2.5 hours MCQs/PYQs and 1 hour revision/error review; if live classes exceed the allowance, reduce backlog videos first.
 
 The date-wise adaptive allocation is a planning estimate based on the current inventory and assumed exam date, not a claim about the official NEET 2027 examination schedule. Recheck current live chapters and add actual new chapters/lecture counts as the batch advances.
+
+
+## Daily plan verification and revision
+
+The daily planner has been revised to an **11 focused-hour study-day target**. Four-video days allocate about 5 hours to backlog; three-video days allocate about 4 hours and use the freed time for additional MCQ/PYQ practice. A suggested distribution is 2.5 hours live classes, 4–5 hours backlog, 1 hour NCERT, 1.5–2.5 hours MCQs/PYQs and 1 hour revision/error review. Breaks, meals and prayer are additional, not counted as focused study.
+
+Each date now displays:
+1. Current batch chapter and teacher list (attend only classes actually scheduled by the coaching provider; revise the same day).
+2. Exact backlog chapter and lecture number, e.g. Video 3/15, with a completion checkbox.
+3. NCERT, MCQ/PYQ, revision and error-log tasks.
+
+Dashboard, Study Plan and the calendar's day view use the same date-based schedule generator. Weekly totals use Monday–Sunday boundaries, matching the Study Plan. The calendar day view also shows current-batch tasks. The other five subjects' exact next live lecture numbers and the coaching timetable were not included in the source inventory; these are not fabricated. Physics' supplied live point is Transverse wave in string, Lecture 4.
+
+Schedule arithmetic checked: 1 Dec 2026–1 May 2027 has 131 non-Sunday study days and 21 Sundays. 490 backlog videos distribute as 97 four-video days and 34 three-video days, totalling exactly 490. This is a planned first-pass allocation; it assumes videos can be completed within the allocated 4–5 backlog hours and should be adjusted if actual lecture durations are longer.
