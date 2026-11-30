@@ -258,8 +258,17 @@ function dayPracticeHTML(entry){return entry.practice.map(x=>'<div class="task">
 function ensureSuggestedRoutines(){
  state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];
  if(state.routineTemplateVersion==='655-routine-v2')return;
- const existing=new Set(state.routineBlocks.map(x=>x.date));
- const add=(date,startTime,endTime,activity,subject,type,target,extra)=>state.routineBlocks.push({id:'suggested-'+date+'-'+state.routineBlocks.length,date,startTime,endTime,activity,subject,type,target,extra,done:false,suggested:true});
+ const legacyDone=new Set();
+ if(state.routineTemplateVersion==='655-routine-v1'){
+  state.routineBlocks.forEach(x=>{if(x.suggested&&x.done)legacyDone.add(x.date+'||'+x.activity)});
+  state.routineBlocks=state.routineBlocks.filter(x=>!x.suggested);
+ }
+ const existingSuggested=new Set(state.routineBlocks.filter(x=>x.suggested).map(x=>x.date));
+ const add=(date,startTime,endTime,activity,subject,type,target,extra)=>{
+  if(existingSuggested.has(date))return;
+  const block={id:'suggested-'+date+'-'+state.routineBlocks.length,date,startTime,endTime,activity,subject,type,target,extra,done:legacyDone.has(date+'||'+activity),suggested:true};
+  state.routineBlocks.push(block);existingSuggested.add(date);
+ };
  const plan=integratedSchedule();
  for(let d=MASTER_START;d<=MASTER_END;d=addDays(d,1)){
   if(existing.has(d))continue;
