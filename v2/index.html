@@ -273,7 +273,7 @@ function ensureSuggestedRoutines(){
  };
  const plan=integratedSchedule();
  for(let d=MASTER_START;d<=MASTER_END;d=addDays(d,1)){
-  if(existing.has(d))continue;
+  if(existingSuggested.has(d))continue;
   const day=plan.byDate[d];if(!day)continue;
   if(day.sunday){
    const test=state.tests.find(t=>t.date===d);
