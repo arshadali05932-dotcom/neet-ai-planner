@@ -26,11 +26,37 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v6';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v7';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Kunwar Om Pandey Sir','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
-function masterLectureRows(){return state.lectures.filter(isMasterLecture)}
+const CURRENT_BASELINE={
+ 'Physics':{chapter:'Waves',progress:4,backlog:['Basic Maths & Calculus (Mathematical Tools)','Units and Measurements','Vectors','Motion in a straight line','Motion in a plane','Laws of motion','Work, energy and power','Centre of mass and System of Particles','Rotational Motion','Gravitation','Mechanical Properties of Solids','Mechanical Properties of Fluids','Thermal Properties of matter','Thermodynamics','Kinetic Theory','Oscillations']},
+ 'Physical Chemistry':{chapter:'Structure of Atom',progress:5,backlog:['Some Basic Concept of Chemistry','Redox Reaction','Solutions','Thermodynamics & Thermochemistry','Chemical Equilibrium','Ionic Equilibrium','Electrochemistry','Chemical Kinetics']},
+ 'Inorganic Chemistry':{chapter:'Chemical Bonding and Molecular Structure',progress:null,backlog:['Classification of Elements and Periodicity in Properties']},
+ 'Organic Chemistry':{chapter:'Organic Chemistry: Some Basic principles and Techniques (Isomerism)',progress:5,backlog:['Organic Chemistry: Some Basic principles and Techniques (IUPAC Naming)']},
+ 'Botany':{chapter:'Photosynthesis in Higher Plants',progress:3,backlog:['Cell - The Unit of Life','Cell Cycle and Cell Division','The Living World','Biological Classification','Plant Kingdom','Morphology of Flowering Plants','Anatomy of Flowering Plants','Respiration in Plants']},
+ 'Zoology':{chapter:'Biomolecules',progress:3,backlog:['Structural Organization in Animals','Breathing and Exchange of Gases','Body Fluids and Circulation','Excretory Products & their Elimination','Locomotion & Movement','Neural Control & Coordination','Chemical Coordination & Integration','Animal Kingdom']}
+};
+function chapterKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function phaseForLecture(l){
+ const b=CURRENT_BASELINE[l.subject];if(!b)return 'future';
+ const ch=chapterKey(l.chapter),cur=chapterKey(b.chapter),n=Number(l.lectureNumber||l.sourceLectureNumber||l.number||String(l.id).split('-').pop());
+ if(ch===cur){
+  if(b.progress===null)return 'current';
+  return n<=b.progress?'backlog':'current';
+ }
+ if(b.backlog.some(x=>chapterKey(x)===ch))return 'backlog';
+ return 'future';
+}
+function lectureNumber(l){const n=Number(l.lectureNumber||l.sourceLectureNumber||l.number);if(Number.isFinite(n)&&n>0)return n;const m=String(l.id||'').match(/-(\d+)$/);return m?Number(m[1]):0}
+function roundRobinBySubject(rows){
+ const queues=Object.fromEntries(SUBJECTS.map(s=>[s,rows.filter(x=>x.subject===s)]));
+ for(const s of SUBJECTS)queues[s].sort((a,b)=>chapterKey(a.chapter).localeCompare(chapterKey(b.chapter))||lectureNumber(a)-lectureNumber(b)||a.id.localeCompare(b.id));
+ const out=[];let active=true;
+ while(active){active=false;for(const s of SUBJECTS)if(queues[s].length){out.push(queues[s].shift());active=true}}
+ return out;
+}
 function assignMasterSchedule(){
  const rows=masterLectureRows(),counts={};for(const s of SUBJECTS)counts[s]=rows.filter(x=>x.subject===s).length;
  const ids=new Set(rows.map(x=>x.id)),valid=rows.length===MASTER_TOTAL&&ids.size===MASTER_TOTAL&&SUBJECTS.every(s=>counts[s]===MASTER_BRANCH_COUNTS[s]);
@@ -38,26 +64,31 @@ function assignMasterSchedule(){
  if(state.masterScheduleVersion===MASTER_PLAN_VERSION)return true;
  const dates=[];for(let d=MASTER_START;d<=MASTER_LECTURE_END;d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
  if(dates.length!==119){state.masterScheduleError='Date calculation failed: expected 119 lecture study days, found '+dates.length+'.';return false}
- const subjectOrder=Object.fromEntries(SUBJECTS.map((s,i)=>[s,i]));
- const orderDate=l=>{
-  const original=String(l.originalDate||'').slice(0,10);
-  const saved=String(l.plannedDate||'').slice(0,10);
-  return original>='2026-11-03'&&original<='2027-05-03'?original:saved;
- };
- const ordered=rows.slice().sort((a,b)=>{
-  return orderDate(a).localeCompare(orderDate(b))||(subjectOrder[a.subject]-subjectOrder[b.subject])||a.id.localeCompare(b.id);
- });
- let cursor=0,assigned=0;
+ const current=[],backlog=[],future=[];
+ rows.forEach(l=>{l.phase=phaseForLecture(l);(l.phase==='current'?current:l.phase==='backlog'?backlog:future).push(l)});
+ const queues={current:roundRobinBySubject(current),backlog:roundRobinBySubject(backlog),future:roundRobinBySubject(future)};
+ const totals={current:queues.current.length,backlog:queues.backlog.length,future:queues.future.length};
+ const assignedByPhase={current:0,backlog:0,future:0};let assigned=0;
+ function take(phase){const l=queues[phase].shift();if(l){assigned++;assignedByPhase[phase]++;return l}return null}
  dates.forEach((date,i)=>{
   const quota=Math.floor((i+1)*MASTER_TOTAL/dates.length)-Math.floor(i*MASTER_TOTAL/dates.length);
-  for(let slot=0;slot<quota;slot++){
-   const lecture=ordered[cursor++];
-   if(lecture){lecture.plannedDate=date;assigned++}
+  const day=[];
+  // Every study day starts with the teacher's live chapter, then old backlog,
+  // then the next source-sequence topics. Remaining slots balance backlog and future.
+  const plan=[['current',1],['backlog',2],['future',2]];
+  for(const [phase,n] of plan)for(let k=0;k<n&&day.length<quota;k++){const l=take(phase);if(l)day.push(l)}
+  while(day.length<quota){
+   const phase=(i%2===0?['backlog','future','backlog']:['future','backlog','future'])[(day.length-5+3)%3];
+   let l=take(phase);if(!l)l=take(phase==='backlog'?'future':'backlog');if(!l)l=take('current');if(!l)break;day.push(l);
   }
+  day.forEach(l=>{l.plannedDate=date});
  });
- if(assigned!==MASTER_TOTAL||SUBJECTS.some(s=>cursor[s]!==counts[s])){state.masterScheduleError='Assignment check failed: '+assigned+' of 655 source entries received a date.';return false}
+ if(assigned!==MASTER_TOTAL||assignedByPhase.current+assignedByPhase.backlog+assignedByPhase.future!==MASTER_TOTAL||Object.values(queues).some(q=>q.length)){
+  state.masterScheduleError='Assignment check failed: '+assigned+' of 655 source entries assigned; remaining current/backlog/future queues: '+Object.values(queues).map(q=>q.length).join('/');
+  return false;
+ }
  state.masterScheduleVersion=MASTER_PLAN_VERSION;state.masterScheduleError='';
- state.masterScheduleAudit={sourceEntries:rows.length,uniqueIds:ids.size,assigned,lectureDays:dates.length,revisionStart:MASTER_REVISION_START,revisionEnd:MASTER_END,subjectCounts:counts};
+ state.masterScheduleAudit={sourceEntries:rows.length,uniqueIds:ids.size,assigned,lectureDays:dates.length,revisionStart:MASTER_REVISION_START,revisionEnd:MASTER_END,subjectCounts:counts,phaseCounts:assignedByPhase};
  return true;
 }
 function masterBacklog(date){return masterLectureRows().filter(l=>l.status!=='Completed'&&l.plannedDate<date).sort((a,b)=>a.plannedDate.localeCompare(b.plannedDate)||a.id.localeCompare(b.id))}
@@ -342,7 +373,7 @@ function go(p){$$('#nav button').forEach(b=>b.classList.toggle('active',b.datase
 function revisionDone(id,on){const r=state.revisions.find(x=>x.id===id);if(r)r.done=on;save();render()}
 function resetV2(){if(!confirm('Reset only V2 data in this browser? Export a backup first.'))return;localStorage.removeItem(KEY);location.reload()}
 window.app={go,setBatchPlanDate,setDate,lectureDateMode,mode,shift,status,toggle,reschedule:safeReschedule,revisionDone,testField,addTest,backup,importBackup,exportCSV,filterLectures,resetV2,askAssistant,quickAsk,saveTutorConfig:persistTutorConfig,attachTutorImage,sendTutor,addCustomTask,customTaskDone,deleteCustomTask,addLecture,deleteCustomLecture,setRoutineDate,addRoutineBlock,routineDone,deleteRoutine,copyRoutine,addPrayerSchedule};
-async function init(){const has=restoreLocal();if(!has)await loadSeed();else{state.lectures=state.lectures.map(l=>({...l,subject:subjectFromId(String(l.id||''))==='Other'?(l.subject||'Other'):subjectFromId(String(l.id||''))}));}if(!state.tests.length){/* Tests are imported from the source workbook when available in a future data-pack revision. */}state.scheduleVersion='2026-12-01';state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];state.batchProgress=state.batchProgress&&typeof state.batchProgress==='object'?state.batchProgress:{};assignMasterSchedule();ensureIntegratedTests();ensureSuggestedRoutines();save();render();if(state.masterScheduleError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">'+esc(state.masterScheduleError)+'</div>');if(state.seedError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">Seed catalogue could not be loaded: '+esc(state.seedError)+'. Check that the site is online and refresh. You can also import a compatible JSON backup.</div>');}
+async function init(){const has=restoreLocal();if(!has)await loadSeed();else{state.lectures=state.lectures.map(l=>({...l,subject:subjectFromId(String(l.id||''))==='Other'?(l.subject||'Other'):subjectFromId(String(l.id||''))}));}if(!state.tests.length){/* Tests are imported from the source workbook when available in a future data-pack revision. */}state.scheduleVersion='2026-12-01';state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];state.batchProgress=state.batchProgress&&typeof state.batchProgress==='object'?state.batchProgress:{};if(state.masterProgressReset!=='2026-12-01-no-watch-v1'){try{const prior=localStorage.getItem(KEY);if(prior&&!localStorage.getItem(KEY+'_pre_no_watch_backup'))localStorage.setItem(KEY+'_pre_no_watch_backup',prior)}catch(e){}state.lectures=state.lectures.map(l=>({...l,status:'Not Started',completionDate:'',mcq:0,accuracy:0}));state.masterProgressReset='2026-12-01-no-watch-v1'}assignMasterSchedule();ensureIntegratedTests();ensureSuggestedRoutines();save();render();if(state.masterScheduleError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">'+esc(state.masterScheduleError)+'</div>');if(state.seedError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">Seed catalogue could not be loaded: '+esc(state.seedError)+'. Check that the site is online and refresh. You can also import a compatible JSON backup.</div>');}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});init();
 })();
 </script></body></html>
