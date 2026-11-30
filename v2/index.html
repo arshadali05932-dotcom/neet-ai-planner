@@ -26,7 +26,7 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v5';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v6';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Kunwar Om Pandey Sir','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
@@ -39,9 +39,13 @@ function assignMasterSchedule(){
  const dates=[];for(let d=MASTER_START;d<=MASTER_LECTURE_END;d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
  if(dates.length!==119){state.masterScheduleError='Date calculation failed: expected 119 lecture study days, found '+dates.length+'.';return false}
  const subjectOrder=Object.fromEntries(SUBJECTS.map((s,i)=>[s,i]));
+ const orderDate=l=>{
+  const original=String(l.originalDate||'').slice(0,10);
+  const saved=String(l.plannedDate||'').slice(0,10);
+  return original>='2026-11-03'&&original<='2027-05-03'?original:saved;
+ };
  const ordered=rows.slice().sort((a,b)=>{
-  const ad=String(a.originalDate||a.plannedDate||''),bd=String(b.originalDate||b.plannedDate||'');
-  return ad.localeCompare(bd)||(subjectOrder[a.subject]-subjectOrder[b.subject])||a.id.localeCompare(b.id);
+  return orderDate(a).localeCompare(orderDate(b))||(subjectOrder[a.subject]-subjectOrder[b.subject])||a.id.localeCompare(b.id);
  });
  let cursor=0,assigned=0;
  dates.forEach((date,i)=>{
