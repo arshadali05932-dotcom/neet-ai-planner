@@ -4,7 +4,7 @@ A local-first NEET preparation workspace seeded from the supplied `NEET_2027_Tra
 
 ## Included in this build
 - **655 lecture records** across Physics, Physical Chemistry, Inorganic Chemistry, Organic Chemistry, Botany and Zoology.
-- **131 non-Sunday study dates**, 1 December 2026 through 1 May 2027, with all 655 source entries reassigned at exactly five per study day.
+- **119 first-pass study days**, 1 December 2026 through 17 April 2027, with the 655 source entries assigned at five or six per study day. A final revision window runs 18 April–1 May.
 - **26 weekly plans**, **7 monthly milestone plans** and **26 planned tests**.
 - Day / Week / Month calendar views, with weekly subject focus and monthly milestones.
 - Lecture search, subject filter and per-lecture status tracking.
@@ -35,7 +35,7 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - 2 May 2027 is a provisional revision/mock target used for planning, not an asserted official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
 - Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
-- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 10-hour study budget is a working target.
+- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 11-hour first-pass and 8–9-hour revision budgets are working targets.
 - The command assistant is rule-based local logic, not a connected ChatGPT model.
 - Offline caching starts after the first successful online load. Browser storage can still be cleared by the operating system/browser.
 - ChatGPT API integration is not included. Never place an API key in public browser code; a future API integration needs a secure server-side component and separate API billing.
@@ -50,7 +50,7 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 
 ## Unified 655-entry master plan (1 December 2026 update)
 
-The Dashboard, Timetable (day / week / month) and Study Plan now use one date-wise master schedule built from the six original Yakeen NEET 2.0 lecture-planner PDFs. There is no second 530-video/490-backlog counter in the main plan.
+The Dashboard, Timetable (day / week / month), Study Plan, Lecture Tracker, completion KPI and AI planner snapshot use the same master list: the 655 unique lecture entries in the six supplied Yakeen NEET 2.0 lecture-planner PDFs. The old independent batch-video and backlog inventory is not used for the master plan.
 
 Verified source inventory:
 - Physics: 219 (Manish Raj Sir)
@@ -59,31 +59,67 @@ Verified source inventory:
 - Organic Chemistry: 81 (Pankaj Sijariya Sir)
 - Botany: 109 (Rupesh Chaudhary Sir)
 - Zoology: 109 (Dr. Akanksha Agarwal Ma’am)
-- **Total: 655 unique source entries across 89 normalized chapter groups.**
+- **Total: 655 unique source lecture IDs.**
 
-The restart window is 1 December 2026 through 1 May 2027. It contains 131 non-Sunday study days and 21 Sundays. The assignment engine allocates **exactly five source entries on every Monday–Saturday**, preserving each subject’s total and source lecture order. Every source ID is assigned once; completing an item changes its status but does not change the 655 total.
+### First pass: 1 December 2026 – 17 April 2027
 
-Month-wise totals derived from those daily assignments:
-- December 2026: 135
-- January 2027: 130
-- February 2027: 120
-- March 2027: 135
-- April 2027: 130
-- 1 May 2027: 5
+There are 119 non-Sunday study days in this window. The allocator assigns exactly:
+- 59 study days × 5 source lectures = 295
+- 60 study days × 6 source lectures = 360
+- **295 + 360 = 655 source entries**
+
+It preserves the source subject totals and source order within each subject. The app validates the expected count, unique IDs and all six subject totals before accepting the master schedule. If the loaded source catalogue is incomplete or inconsistent, it displays a source-check error rather than silently inventing entries.
+
+Month totals are calculated from those same daily assignments:
+- December 2026: 148
+- January 2027: 143
+- February 2027: 132
+- March 2027: 149
+- April 1–17, 2027: 83
+- May 2027: 0 new lectures
 - **Grand total: 655**
 
-Weekly totals use Monday–Sunday boundaries: the first partial week (1–6 December) has 25 lectures; each complete six-day study week has 30; Sunday is the weekly test / analysis day. The final week (26 April–1 May) has 30.
+Weekly totals use Monday–Sunday boundaries:
+- Opening partial week (1–6 December): 27 lectures
+- 18 complete six-day study weeks (7 December–11 April): 33 each
+- Closing first-pass week (12–18 April): 34 lectures, with the first-pass lectures on 12–17 April and Sunday reserved for the final revision mock
+- **Grand total: 27 + (18 × 33) + 34 = 655**
 
-Daily execution includes the five exact source lecture/topic entries, NCERT active recall, linked MCQs/PYQs, spaced revision (R+1 / R+7 / R+21) and mistake-log work. A 10-hour focused-study budget is shown as a starting target; source PDFs do not provide individual video lengths, so adjust time blocks based on actual durations. Breaks, meals and prayer are additional.
+### Final revision: 18 April – 1 May 2027
 
-Current live coaching should be attended according to the provider’s actual timetable. When it matches one of the 655 source entries, mark that same entry rather than creating a duplicate. The uploaded source inventory does not provide a reliable future live-class timetable or all next lecture numbers, so the app does not fabricate them. New genuinely additional lectures can be entered as custom tasks and remain separate from the 655-source KPI.
+This window contains two Sundays (18 and 25 April) for cumulative mocks and analysis, plus 12 non-Sunday revision days:
+- 19 April: Physics full-syllabus revision
+- 20 April: Physical Chemistry revision
+- 21 April: Inorganic Chemistry revision
+- 22 April: Organic Chemistry revision
+- 23 April: Botany NCERT revision
+- 24 April: Zoology NCERT revision
+- 25 April: Sunday mock and analysis
+- 26 April: Physics weak-area repair
+- 27 April: Chemistry weak-area repair
+- 28 April: Biology NCERT consolidation
+- 29 April: Mixed error correction
+- 30 April: High-yield recall
+- 1 May: Light final recall and exam essentials; protect sleep
 
-If a planned lecture is not completed, it remains pending and appears as carry-forward backlog on later selected dates. It is not counted as a second lecture. Status, completion date, MCQ data, accuracy, revisions, tests and routine blocks remain stored locally. Download a full JSON backup before clearing browser data or moving devices.
+### Daily execution and backlog
 
-The date endpoint is a planning assumption around the user's May 2027 target, not a claim that NTA has announced the examination date. Recheck the official NEET UG 2027 syllabus and information bulletin when published.
+First-pass days show the exact five or six source entries, plus NCERT active recall, topic-linked MCQs/PYQs, R+1 / R+7 / R+21 revision, mistake-log repair and preparation for the next day. The starting budget is approximately 11 focused hours on first-pass days; the exact lecture video lengths are not present in the source PDFs, so actual time blocks need adjustment to video duration. Breaks, meals and prayer are additional.
+
+Final revision days have a lighter 8–9 focused-hour target and no new source-lecture quota. Sundays are reserved for the staged test, detailed analysis and weak-topic repair.
+
+The Daily Routine is pre-filled with editable suggested time slots. Existing user routine blocks are preserved, and the generated suggestions are not presented as a verified live-coaching timetable. The supplied source inventory does not provide a reliable future live-class timetable or the exact next lecture number for every current class. Attend the actual coaching class; when it matches one of the 655 source entries, mark that same entry rather than adding a duplicate. Genuinely additional lectures can be entered as custom items and remain separate from the 655-source KPI.
+
+If an assigned lecture is missed, it remains pending and appears as carry-forward backlog on later selected dates. It is not added as a second copy. One-at-a-time rescheduling can shift a pending entry; after a manual change, check the updated day, week and month totals. Completion status, revision cues, test results, routine blocks and AI Tutor settings remain in local browser storage. Use JSON backup before moving devices or clearing browser data.
+
+The 2 May 2027 endpoint in the earlier planner was a provisional user planning target, not an asserted official NEET UG 2027 exam date. Check the official syllabus and information bulletin when NTA publishes them.
 
 ## Release verification
-- The V2 JavaScript parses successfully after repairing the apostrophe that caused the blank Dashboard.
-- Dashboard, Day / Week / Month Timetable and Study Plan now read the same 655-entry date-wise source schedule.
-- The timetable no longer requests the removed 530-inventory fields.
-- The service-worker cache key is incremented so browsers can fetch the repaired app shell after reloading.
+- Repaired the original unescaped apostrophe that caused the V2 JavaScript application to fail before rendering.
+- Both inline V2 scripts pass JavaScript syntax parsing.
+- Confirmed the original app handler functions remain present and every handler referenced by the app object resolves.
+- Dashboard, Day / Week / Month Timetable and Study Plan use the same master date-wise source schedule.
+- Removed the second 530-video inventory and the legacy timetable fields that depended on it.
+- Checked the first-pass, subject, month, week and final-revision arithmetic independently against the 655-entry source workbook.
+- Incremented the service-worker cache key so a reload can fetch the repaired app shell.
+- Live GitHub Pages browser rendering and local browser storage could not be exercised from the repository editing environment. Do not clear browser storage to refresh the site; use the normal reload / close-and-reopen flow instead.
