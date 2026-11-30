@@ -26,13 +26,13 @@ Serve this folder from a local static server rather than opening `index.html` di
 Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and `/(root)`, then Save.
 
 ## Data and privacy
-- No server, login, analytics or third-party scripts are used.
+- Study data is stored locally in the browser. The V2 workspace loads Markdown/math rendering libraries from public CDNs; the optional AI Tutor requires a separately configured secure backend.
 - Study progress is stored in this browser's local storage; it does not automatically sync to another device.
 - Use **Settings → Download full backup** regularly. Import the JSON backup on another device to transfer progress.
 - The repository is public. The compressed study plan is included in the repository; do not add passwords, API keys or private personal data.
 
 ## Important limitations
-- 2 May 2027 is a provisional planning endpoint, not an official NEET UG 2027 exam date.
+- 30 May 2027 is a provisional planning endpoint after the 28-day restart shift, not an official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
 - Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
 - Backlog rescheduling is not yet a fully automated algorithm. The local command helper can add pending lecture blocks to the next day, but does not rebalance subject load or protect revision/test windows.
