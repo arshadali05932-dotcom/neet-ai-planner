@@ -123,3 +123,14 @@ The 2 May 2027 endpoint in the earlier planner was a provisional user planning t
 - Checked the first-pass, subject, month, week and final-revision arithmetic independently against the 655-entry source workbook.
 - Incremented the service-worker cache key so a reload can fetch the repaired app shell.
 - Live GitHub Pages browser rendering and local browser storage could not be exercised from the repository editing environment. Do not clear browser storage to refresh the site; use the normal reload / close-and-reopen flow instead.
+
+## 1 December 2026 progress-aware master plan
+
+- All 655 unique source-PDF lecture IDs remain the master inventory: Physics 219, Physical Chemistry 80, Inorganic Chemistry 57, Organic Chemistry 81, Botany 109, Zoology 109.
+- The user's batch chapter/video list totals 526 batch videos. This is a separate count; batch videos are not treated as one-to-one equivalents of source-PDF entries.
+- Starting progress: no personal lecture is marked watched or completed. Existing local status is reset once on first load of this version; a local pre-reset recovery copy is retained in browser storage.
+- Current chapter baseline: Physics—Waves (source L4/8); Physical Chemistry—Structure of Atom (approx. L5/10); Inorganic Chemistry—Chemical Bonding (20 batch videos versus 16 source entries; source progress is intentionally unverified and all 16 remain open); Organic Chemistry—Isomerism (approx. L5/13); Botany—Photosynthesis in Higher Plants (approx. L3/6); Zoology—Biomolecules (approx. L3/7).
+- Chapters the user says the teacher has already covered are classified as the user's backlog. Source rows at or before the estimated current lecture are also backlog because the user has watched none. Remaining rows in the current chapter are tagged teacher-current. Other source rows are tagged next syllabus sequence.
+- Every study date blends teacher-current work, backlog and next source sequence; the schedule assigns each of the 655 IDs once. Inorganic faculty differs between the supplied batch information (Mohit Dadheech Sir) and the uploaded source PDF (Kunwar Om Pandey Sir), so the app flags that source-to-batch mapping rather than silently equating them.
+- First pass: 1 Dec 2026–17 Apr 2027, 119 non-Sunday study days, 59 days with 5 entries and 60 days with 6 entries. Weekly Monday–Sunday totals: 27 + (18 × 33) + 34 = 655. Monthly totals: Dec 148, Jan 143, Feb 132, Mar 149, Apr 1–17 83.
+- Final revision: 18 Apr–1 May 2027 (12 non-Sunday revision days plus Sunday mocks on 18 and 25 Apr). The exam date remains provisional until NTA publishes the NEET UG 2027 bulletin.
