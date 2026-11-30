@@ -207,6 +207,12 @@ function integratedSchedule(){
  for(let d='2026-12-01';d<='2027-05-01';d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()===0)byDate[d]={date:d,items:[],sunday:true,live:liveCourses,practice:['Weekly NEET-pattern test · 3 hours','Detailed test analysis · 2 hours','Weak-topic revision and error-log update · 1 hour','No routine backlog quota; recover only urgent missed work if energy allows']};
  return {flat,queues,total,byDate,liveCourses,studyDays:dates.length};
 }
+function dailyBudgetHTML(entry){
+ if(entry.sunday)return 'Sunday assessment day: 3h full test + 2h analysis + 1h weak-topic revision. No fixed backlog quota.';
+ const backlogHours=entry.items.length===4?5:4;
+ const mcqHours=entry.items.length===4?1.5:2.5;
+ return '11 focused hours: live classes ~2.5h; '+entry.items.length+' backlog videos ~'+backlogHours+'h; NCERT 1h; MCQs/PYQs ~'+mcqHours+'h; revision/error log 1h. If live classes run longer, reduce backlog first.';
+}
 function liveTaskHTML(x){
  return '<div class="task"><div style="flex:1"><b>'+esc(x.subject)+' · '+esc(x.chapter)+'</b><small>'+esc(x.teacher)+' · '+esc(x.knownNext)+'</small></div><span class="pill">Current batch</span></div>';
 }
