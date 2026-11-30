@@ -68,7 +68,7 @@ There are 119 non-Sunday study days in this window. The allocator assigns exactl
 - 60 study days × 6 source lectures = 360
 - **295 + 360 = 655 source entries**
 
-It preserves the 655 source IDs and follows the original workbook ordering: original assigned date, then subject sequence, then lecture ID. The compacted date-wise schedule therefore follows the source chapter progression while combining its current and pending entries into one list. The app validates the expected count, unique IDs and all six subject totals before accepting the master schedule. If the loaded source catalogue is incomplete or inconsistent, it displays a source-check error rather than silently inventing entries.
+It preserves the 655 source IDs and follows the original workbook ordering: original assigned date when it is in the 2026–27 plan window (otherwise the saved planned date), then subject sequence, then lecture ID. The compacted date-wise schedule therefore follows the source chapter progression while combining its current and pending entries into one list. The app validates the expected count, unique IDs and all six subject totals before accepting the master schedule. If the loaded source catalogue is incomplete or inconsistent, it displays a source-check error rather than silently inventing entries.
 
 Month totals are calculated from those same daily assignments:
 - December 2026: 148
