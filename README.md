@@ -35,7 +35,7 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - 2 May 2027 is a provisional revision/mock target used for planning, not an asserted official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
 - Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
-- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 11-hour first-pass and 8–9-hour revision budgets are working targets.
+- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 12-hour-15-minute first-pass and 8–9-hour revision budgets are working targets.
 - The command assistant is rule-based local logic, not a connected ChatGPT model.
 - Offline caching starts after the first successful online load. Browser storage can still be cleared by the operating system/browser.
 - ChatGPT API integration is not included. Never place an API key in public browser code; a future API integration needs a secure server-side component and separate API billing.
@@ -104,11 +104,11 @@ This window contains two Sundays (18 and 25 April) for cumulative mocks and anal
 
 ### Daily execution and backlog
 
-First-pass days show the exact five or six source entries, plus NCERT active recall, topic-linked MCQs/PYQs, R+1 / R+7 / R+21 revision, mistake-log repair and preparation for the next day. The starting budget is approximately 11 focused hours on first-pass days; the exact lecture video lengths are not present in the source PDFs, so actual time blocks need adjustment to video duration. Breaks, meals and prayer are additional.
+First-pass days show the exact five or six source entries, plus NCERT active recall, topic-linked MCQs/PYQs, R+1 / R+7 / R+21 revision, mistake-log repair and preparation for the next day. The starting budget is 12 hours 15 minutes of focused work on first-pass days: 7.5 hours across three lecture blocks, 1 hour NCERT / active recall, 1.5 hours MCQs / PYQs, 1 hour spaced revision / error log and 30 minutes buffer. Meal, prayer and rest gaps are separate editable routine blocks. Exact video lengths are not in the source PDFs; use a comfortable playback speed only when understanding is maintained, otherwise move the remaining work and adjust the weekly load. Protect 7–8 hours of sleep.
 
 Final revision days have a lighter 8–9 focused-hour target and no new source-lecture quota. Sundays are reserved for the staged test, detailed analysis and weak-topic repair.
 
-The Daily Routine is pre-filled with editable suggested time slots. Existing user routine blocks are preserved, and the generated suggestions are not presented as a verified live-coaching timetable. The supplied source inventory does not provide a reliable future live-class timetable or the exact next lecture number for every current class. Attend the actual coaching class; when it matches one of the 655 source entries, mark that same entry rather than adding a duplicate. Genuinely additional lectures can be entered as custom items and remain separate from the 655-source KPI.
+The Daily Routine is pre-filled with editable suggested time slots, including meal / rest / prayer gaps. Existing user routine blocks are preserved, and the generated suggestions are not presented as a verified live-coaching timetable. The supplied source inventory does not provide a reliable future live-class timetable or the exact next lecture number for every current class. Attend the actual coaching class; when it matches one of the 655 source entries, mark that same entry rather than adding a duplicate. Genuinely additional lectures can be entered as custom items and remain separate from the 655-source KPI.
 
 If an assigned lecture is missed, it remains pending and appears as carry-forward backlog on later selected dates. It is not added as a second copy. One-at-a-time rescheduling can shift a pending entry; after a manual change, check the updated day, week and month totals. Completion status, revision cues, test results, routine blocks and AI Tutor settings remain in local browser storage. Use JSON backup before moving devices or clearing browser data.
 
