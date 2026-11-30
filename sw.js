@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neet-ai-planner-v16';
+const CACHE_NAME = 'neet-ai-planner-v17';
 const APP_SHELL = ['./', './index.html', './legacy.html', './v2/index.html', './app-bundle.html.gz.b64', './seed-data.json.gz.b64', './manifest.json'];
 
 self.addEventListener('install', event => {
