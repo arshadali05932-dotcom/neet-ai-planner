@@ -196,7 +196,27 @@ function integratedTaskHTML(x){
  const done=!!(state.batchProgress&&state.batchProgress[x.id]);
  return '<div class="task"><input type="checkbox" '+(done?'checked':'')+' onchange="app.batchVideoDone(\''+x.id+'\',this.checked)"><div style="flex:1"><b>'+esc(x.subject)+' · '+esc(x.chapter)+'</b><small>'+esc(x.teacher)+' · Video '+x.lecture+'/'+x.total+'</small></div><span class="pill '+(done?'done':'')+'">'+(done?'Completed':'Pending')+'</span></div>';
 }
-function batchVideoDone(id,on){state.batchProgress=state.batchProgress||{};state.batchProgress[id]=on;save();render()}
+function batchVideoDone(id,on){
+ state.batchProgress=state.batchProgress||{};
+ const all=integratedSchedule(),item=Object.values(all.queues).flat().find(x=>x.id===id);
+ if(on&&item){
+  state.batchProgress[id]={completedDate:state.selectedDate||todayISO()};
+  state.revisions=state.revisions.filter(r=>!r.integrated||r.batchVideoId!==id);
+  ['R+1','R+7','R+21'].forEach((kind,i)=>state.revisions.push({id:'BKL-REV-'+id+'-'+kind,lectureId:id,label:item.subject+' · '+item.chapter+' · Video '+item.lecture,kind,dueDate:addDays(state.batchProgress[id].completedDate,[1,7,21][i]),done:false,integrated:true,batchVideoId:id}));
+ }else{
+  state.batchProgress[id]=false;
+  state.revisions=state.revisions.filter(r=>!r.integrated||r.batchVideoId!==id||r.done);
+ }
+ save();render();
+}
+function ensureIntegratedTests(){
+ state.tests=Array.isArray(state.tests)?state.tests:[];
+ for(let d='2026-12-01';d<='2027-05-01';d=addDays(d,1)){
+  if(new Date(d+'T12:00:00').getDay()===0&&!state.tests.some(t=>t.date===d)){
+   state.tests.push({id:'integrated-weekly-'+d,date:d,name:'Weekly NEET test + analysis',target:180,attempted:null,correct:null,incorrect:null,score:null,notes:'Record weak chapters and update the error log after the test.',integrated:true});
+  }
+ }
+}
 function batchPlan(){
  const plan=integratedSchedule(),selected=state.batchPlanDate||state.selectedDate||'2026-12-01',day=plan.byDate[selected]||plan.byDate['2026-12-01'];
  const weekStart=(()=>{const d=new Date(selected+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
@@ -223,7 +243,7 @@ function go(p){$$('#nav button').forEach(b=>b.classList.toggle('active',b.datase
 function revisionDone(id,on){const r=state.revisions.find(x=>x.id===id);if(r)r.done=on;save();render()}
 function resetV2(){if(!confirm('Reset only V2 data in this browser? Export a backup first.'))return;localStorage.removeItem(KEY);location.reload()}
 window.app={go,setBatchStatus,setBatchPlanDate,batchVideoDone,setDate,lectureDateMode,mode,shift,status,toggle,reschedule:safeReschedule,revisionDone,testField,addTest,backup,importBackup,exportCSV,filterLectures,resetV2,askAssistant,quickAsk,saveTutorConfig:persistTutorConfig,attachTutorImage,sendTutor,addCustomTask,customTaskDone,deleteCustomTask,addLecture,deleteCustomLecture,setRoutineDate,addRoutineBlock,routineDone,deleteRoutine,copyRoutine,addPrayerSchedule};
-async function init(){const has=restoreLocal();if(!has)await loadSeed();else{state.lectures=state.lectures.map(l=>({...l,subject:subjectFromId(String(l.id||''))==='Other'?(l.subject||'Other'):subjectFromId(String(l.id||''))}));}if(!state.tests.length){/* Tests are imported from the source workbook when available in a future data-pack revision. */}state.scheduleVersion='2026-12-01';state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];save();render();if(state.seedError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">Seed catalogue could not be loaded: '+esc(state.seedError)+'. Check that the site is online and refresh. You can also import a compatible JSON backup.</div>');}
+async function init(){const has=restoreLocal();if(!has)await loadSeed();else{state.lectures=state.lectures.map(l=>({...l,subject:subjectFromId(String(l.id||''))==='Other'?(l.subject||'Other'):subjectFromId(String(l.id||''))}));}if(!state.tests.length){/* Tests are imported from the source workbook when available in a future data-pack revision. */}state.scheduleVersion='2026-12-01';state.routineBlocks=Array.isArray(state.routineBlocks)?state.routineBlocks:[];ensureIntegratedTests();save();render();if(state.seedError)$('#view').insertAdjacentHTML('afterbegin','<div class="notice bad">Seed catalogue could not be loaded: '+esc(state.seedError)+'. Check that the site is online and refresh. You can also import a compatible JSON backup.</div>');}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});init();
 })();
 </script></body></html>
