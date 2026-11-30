@@ -48,6 +48,12 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - Added app-shell service-worker caching for offline reopening after first load.
 
 
+## Batch-wise backlog plan (added 1 December 2026)
+
+A separate **Batch & Backlog** tab records the user's current batch inventory as supplied on 1 December 2026: 530 listed video lessons, 296 exercise sets and 878 notes/PDF items across six subject streams. The last active chapter in each teacher's list is initially marked **Live**; earlier video chapters default to **Backlog**. PDF-only resources are listed separately and are not counted as video lessons.
+
+The suggested parallel routine is to keep up with every live batch lecture and its same-day DPP, while targeting up to four recorded backlog videos on study days (Physics, Chemistry, Botany and Zoology). Sunday is reserved for a test, analysis and catch-up. The initial estimate is approximately 123 study days / 21 weeks for 490 videos currently marked backlog at an average of four per study day; actual duration will change as the user marks chapters cleared or adjusts the target. This is a planning estimate, not an official batch calendar.
+
 ## Current primary planner
 
 The upgraded V2 workspace is now loaded from the main GitHub Pages homepage. The previous planner entry page is preserved at `/legacy.html`; its browser data is not deleted.
