@@ -26,7 +26,7 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v1';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v2';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Kunwar Om Pandey Sir','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
@@ -39,13 +39,15 @@ function assignMasterSchedule(){
  if(!valid){state.masterScheduleError='Master source check failed: '+rows.length+' unique lecture entries found; expected 655 with the six verified subject totals. The app will not invent missing entries.';return false}
  if(state.masterScheduleVersion===MASTER_PLAN_VERSION)return true;
  const dates=[];
- for(let d=MASTER_START;d<=MASTER_END;d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
- if(dates.length!==131){state.masterScheduleError='Date calculation failed: expected 131 non-Sunday study days, found '+dates.length+'.';return false}
+ for(let d=MASTER_START;d<=MASTER_LECTURE_END;d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
+ if(dates.length!==119){state.masterScheduleError='Date calculation failed: expected 119 lecture study days, found '+dates.length+'.';return false}
  const queues=Object.fromEntries(SUBJECTS.map(s=>[s,rows.filter(x=>x.subject===s).sort((a,b)=>a.id.localeCompare(b.id))]));
  const cursor=Object.fromEntries(SUBJECTS.map(s=>[s,0]));
  let assigned=0;
  dates.forEach((date,i)=>{
-  for(let slot=0;slot<5;slot++){
+  const unusedOldLoopMarker=0;
+  const todayQuota=Math.floor((i+1)*MASTER_TOTAL/dates.length)-Math.floor(i*MASTER_TOTAL/dates.length);
+  for(let slot=0;slot<todayQuota;slot++){
    const candidates=SUBJECTS.filter(subject=>cursor[subject]<counts[subject]);
    candidates.sort((a,b)=>(((i+1)*counts[b]/dates.length)-cursor[b])-(((i+1)*counts[a]/dates.length)-cursor[a]));
    const subject=candidates[0],lecture=queues[subject][cursor[subject]++];
@@ -58,7 +60,7 @@ function assignMasterSchedule(){
  }
  state.masterScheduleVersion=MASTER_PLAN_VERSION;
  state.masterScheduleError='';
- state.masterScheduleAudit={sourceEntries:rows.length,uniqueIds:ids.size,assigned,studyDays:dates.length,start:MASTER_START,end:MASTER_END,subjectCounts:counts};
+ state.masterScheduleAudit={sourceEntries:rows.length,uniqueIds:ids.size,assigned,lectureDays:dates.length,revisionStart:MASTER_REVISION_START,revisionEnd:MASTER_END,subjectCounts:counts};
  return true;
 }
 function masterBacklog(date){
@@ -209,30 +211,69 @@ function dailyRoutine(){const date=routineTargetDate(),rows=state.routineBlocks.
 
 function integratedSchedule(){
  const flat=masterLectureRows().slice().sort((a,b)=>a.id.localeCompare(b.id));
+ const revisionFocus=[
+  {title:'Physics full-syllabus revision',tasks:['Physics: revise formulas and marked concepts across mechanics, electricity, magnetism, optics and modern physics','Timed Physics PYQs / sectional practice · analyse every wrong and guessed answer']},
+  {title:'Physical Chemistry revision',tasks:['Physical Chemistry: revise mole concept, thermodynamics, equilibrium, electrochemistry and kinetics numericals','Timed numerical set · check units, graphs and common calculation errors']},
+  {title:'Inorganic Chemistry revision',tasks:['Inorganic Chemistry: revise periodicity, chemical bonding, coordination and NCERT tables','Active recall of exceptions, trends and marked NCERT lines · reattempt mistakes']},
+  {title:'Organic Chemistry revision',tasks:['Organic Chemistry: revise GOC, isomerism, functional groups, mechanisms and reaction maps','Timed conversions / mechanism questions · update reaction error list']},
+  {title:'Botany revision',tasks:['Botany: NCERT line-by-line revision, plant diversity, physiology, cell and diagrams','NCERT statement recall + Botany PYQs · mark any uncertain line']},
+  {title:'Zoology revision',tasks:['Zoology: human physiology, biomolecules, animal diversity, diagrams and NCERT facts','Timed Biology practice + Zoology error-log repair']},
+  {title:'Physics weak-area repair',tasks:['Physics: revise the weakest chapters and formula notebook','Physics sectional test · analyse incorrect, guessed and slow questions']},
+  {title:'Chemistry weak-area repair',tasks:['Chemistry: rotate weak Physical, Inorganic and Organic chapters','Chemistry sectional test · repair concepts behind each error']},
+  {title:'Biology NCERT consolidation',tasks:['Biology: Botany + Zoology marked NCERT lines, diagrams, examples and tables','Biology sectional test · analyse statement-based errors']},
+  {title:'Mixed error correction',tasks:['Reattempt incorrect, guessed and unattempted questions from all three subjects','Update the final error list; revise only the concepts behind mistakes']},
+  {title:'Final high-yield recall',tasks:['Revise high-yield NCERT tables, diagrams, formula sheets and organic reaction maps','One light timed set; no new chapters or lengthy lectures']},
+  {title:'Light final-day revision',tasks:['Light recall only: formulas, reactions and personally marked NCERT lines','Prepare exam essentials, keep the day light and protect sleep']}
+ ];
+ const revisionDates=[];
+ for(let d=MASTER_REVISION_START;d<=MASTER_END;d=addDays(d,1))if(new Date(d+'T12:00:00').getDay()!==0)revisionDates.push(d);
  const byDate={},studyDates=[];
  for(let d=MASTER_START;d<=MASTER_END;d=addDays(d,1)){
   const sunday=new Date(d+'T12:00:00').getDay()===0;
+  const revision=d>=MASTER_REVISION_START&&!sunday;
   const items=flat.filter(l=>l.plannedDate===d);
-  byDate[d]={date:d,items,sunday,practice:sunday?[
-   'Weekly NEET-pattern mock test · target 180 questions (update when the official 2027 pattern is published)',
-   'Analyse every incorrect, guessed, slow and unattempted question · 2 hours',
-   'Repair weak topics and update the mistake log · 1 hour',
-   'Complete due R+1 / R+7 / R+21 recall'
-  ]:[
-   'Attend any live coaching class actually scheduled today; mark the matching source lecture in this same tracker, not as a duplicate',
-   'NCERT reading + active recall for today’s chapters · 60 minutes',
-   'Topic-linked MCQs / PYQs · 90 minutes',
-   'R+1 / R+7 / R+21 revision + mistake-log repair · 60 minutes',
-   '15-minute closed-book recall and prepare tomorrow’s work'
-  ]};
-  if(!sunday)studyDates.push(d);
+  let practice;
+  if(sunday){
+   practice=d>=MASTER_REVISION_START?[
+    'Final revision mock: timed NEET-pattern paper · 180-question target, subject to the official 2027 bulletin',
+    'Deep analysis: incorrect, guessed, slow and unattempted questions · update final error list',
+    'Repair only high-impact weak concepts; protect normal sleep'
+   ]:[
+    'Weekly NEET-pattern mock test · 180-question target (update when the official 2027 pattern is published)',
+    'Analyse every incorrect, guessed, slow and unattempted question · 2 hours',
+    'Repair weak topics and update the mistake log · 1 hour',
+    'Complete due R+1 / R+7 / R+21 recall'
+   ];
+  }else if(revision){
+   const r=revisionFocus[revisionDates.indexOf(d)]||revisionFocus[11];
+   practice=r.tasks;
+  }else{
+   practice=[
+    'Attend any live coaching class actually scheduled today; mark the matching source lecture in this same tracker, not as a duplicate',
+    'NCERT reading + active recall for today’s chapters · 60 minutes',
+    'Topic-linked MCQs / PYQs · 90 minutes',
+    'R+1 / R+7 / R+21 revision + mistake-log repair · 60 minutes',
+    '15-minute closed-book recall and prepare tomorrow’s work'
+   ];
+  }
+  byDate[d]={date:d,items,sunday,revision,practice,revisionTitle:revision?revisionFocus[revisionDates.indexOf(d)]?.title||'Final revision':''};
+  if(!sunday&&d<=MASTER_LECTURE_END)studyDates.push(d);
  }
  const assigned=Object.values(byDate).reduce((n,d)=>n+d.items.length,0);
- return {flat,total:flat.length,byDate,studyDays:studyDates.length,assigned};
+ return {flat,total:flat.length,byDate,studyDays:studyDates.length,revisionDays:revisionDates.length,sundays:Object.values(byDate).filter(x=>x.sunday).length,assigned};
 }
 function dailyBudgetHTML(entry){
- if(entry.sunday)return 'Sunday: mock test + detailed analysis + weak-topic repair. No new source-lecture quota.';
- return '10 focused hours (breaks/meals/prayer separate): five source lecture entries (allow roughly 6 hours, adjusted to actual video lengths); NCERT/active recall 1 hour; MCQs/PYQs 1.5 hours; revision + error log 1 hour; buffer 30 minutes. If videos run long, use the buffer and adjust the week; do not add a sixth lecture.';
+ if(entry.sunday)return 'Sunday: full mock / weekly test + detailed analysis + weak-topic repair. No new source lecture quota.';
+ if(entry.revision)return 'Final revision block: aim for 8–9 focused hours, with subject revision, timed sectional practice and error correction. No new source lectures; on 1 May keep recall light and protect sleep.';
+ return '11 focused hours on heavy study days: five or six source lecture entries (allow roughly 6–7 hours, adjusted to actual video lengths); NCERT / active recall 1 hour; MCQs / PYQs 1.5 hours; revision + error log 1 hour; buffer 30 minutes. Breaks, meals and prayer are separate. On a long-video day, protect sleep and move the buffer/workload within the week.';
+}
+function masterTaskHTML(x){
+ const done=x.status==='Completed';
+ return '<div class="task"><input type="checkbox" '+(done?'checked':'')+' onchange="app.toggle(\''+x.id+'\',this.checked)"><div style="flex:1"><b>'+esc(x.id)+' · '+esc(x.subject)+' · '+esc(x.chapter)+'</b><small>'+esc(x.topic)+' · '+esc(x.status||'Not Started')+' · Planned '+fmt(x.plannedDate)+'</small></div><span class="pill '+(done?'done':(x.status==='In Progress'?'progressing':''))+'">'+(done?'Completed':esc(x.status||'Not Started'))+'</span></div>';
+}
+function masterOverdueHTML(rows){
+ if(!rows.length)return '<div class="empty">No carry-forward backlog before this date.</div>';
+ return rows.slice(0,12).map(masterTaskHTML).join('')+(rows.length>12?'<p class="muted small">Showing 12 of '+rows.length+' overdue source entries. Open the Lecture Tracker to view or reschedule the full list.</p>':'');
 }
 function masterTaskHTML(x){
  const done=x.status==='Completed';
