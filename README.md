@@ -63,3 +63,19 @@ The December restart shifts the original 3 November 2026–2 May 2027 schedule f
 The current planner adds the Daily Routine tab for planning the next day by time slot. Each entry supports start/end time, task/activity, subject, type, target/quantity, an Extra column and done/pending status. Routine blocks are included in JSON backups.
 
 Before using the new workspace with previous progress, open `/legacy.html`, download the old planner's full JSON backup, then return to **Backup & Settings → Import backup** in the upgraded planner. The importer recognizes the legacy lecture records and shifts old scheduled dates to the new plan while keeping actual completion dates unchanged. Keep a copy of the original backup until the imported counts and progress look correct.
+
+
+## Integrated NEET 2027 plan (1 December 2026 update)
+
+The Dashboard, Timetable (day/week/month) and Study Plan now read from one generated date-wise backlog schedule. The user's assumed exam target is **2 May 2027**; the first-pass backlog schedule runs from **1 December 2026 through 1 May 2027**.
+
+- Daily focused-study budget: **8 hours**.
+- Class 11 backlog: **490 video lectures** from the supplied six-teacher inventory. Adaptive allocation is 3 or 4 backlog videos per non-Sunday, distributed across available study days to complete the first pass by 1 May 2027.
+- Class 12/current live chapters: the last listed chapter for each teacher is held out of the backlog and shown as live. Attend the actual class and revise it the same day; the app does not invent live lecture counts or times.
+- Daily work includes NCERT active recall, MCQs/PYQs, daily revision, error-log review, and same-day live-class follow-through. Sunday is reserved for a NEET-pattern test, analysis and weak-topic revision.
+- Backlog video completion checkboxes are saved in the same local JSON backup as the rest of the planner.
+- The batch inventory uses only teacher, subject, chapter and video count. PDF-only resources, exercise counts and notes counts are excluded.
+
+The original 655-entry source tracker is retained in the Lectures area for reference and legacy progress; it is not counted in the new batch backlog completion metric. The integrated Dashboard and Timetable use the batch schedule. Existing Daily Routine blocks, prayer reminders and extra notes column remain available for clock-time planning. A suggested focused-hours split is approximately 2 hours live class, 2.5 hours backlog videos, 1 hour NCERT, 1.5 hours MCQs/PYQs and 1 hour revision/error review; if live classes exceed the allowance, reduce backlog videos first.
+
+The date-wise adaptive allocation is a planning estimate based on the current inventory and assumed exam date, not a claim about the official NEET 2027 examination schedule. Recheck current live chapters and add actual new chapters/lecture counts as the batch advances.
