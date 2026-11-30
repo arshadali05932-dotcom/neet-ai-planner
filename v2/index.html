@@ -26,10 +26,12 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v11';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v12';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Mohit Dadheech Sir (source PDF faculty: Kunwar Om Pandey Sir)','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
+// Master source inventory: keep custom user-added lectures out of the 655-source audit.
+function masterLectureRows(){return state.lectures.filter(isMasterLecture)}
 const CURRENT_BASELINE={
  'Physics':{chapter:'Waves',progress:4,backlog:['Basic Maths & Calculus (Mathematical Tools)','Units and Measurements','Vectors','Motion in a straight line','Motion in a plane','Laws of motion','Work, energy and power','Centre of mass and System of Particles','Rotational Motion','Gravitation','Mechanical Properties of Solids','Mechanical Properties of Fluids','Thermal Properties of matter','Thermodynamics','Kinetic Theory','Oscillations']},
  'Physical Chemistry':{chapter:'Structure of Atom',progress:5,backlog:['Some Basic Concept of Chemistry','Redox Reaction','Solutions','Thermodynamics & Thermochemistry','Chemical Equilibrium','Ionic Equilibrium','Electrochemistry','Chemical Kinetics']},
