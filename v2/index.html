@@ -189,6 +189,9 @@ function assignMasterSchedule(){
    }
   }
  }
+ const actualByDate=Object.fromEntries(dates.map(d=>[d,0]));
+ rows.forEach(l=>{if(actualByDate[l.plannedDate]!==undefined)actualByDate[l.plannedDate]++;});
+ if(dates.some(d=>actualByDate[d]!==dailyQuota[d])){state.masterScheduleError='Daily reconciliation failed: one or more days do not match the verified 4–6 lecture quota.';return false}
  const remaining=SUBJECTS.reduce((n,s)=>n+queues[s].current.length+queues[s].backlog.length,0);
  if(remaining!==0||rows.some(l=>!dateIndex.has(l.plannedDate))||rows.some(l=>l.plannedDate<MASTER_START||l.plannedDate>MASTER_LECTURE_END)){
   state.masterScheduleError='Assignment check failed: '+remaining+' current/backlog entries remain or a lecture is outside the 1 Dec–6 May first-pass window.';return false;
