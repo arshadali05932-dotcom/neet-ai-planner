@@ -212,7 +212,7 @@ function assignMasterSchedule(){
   }
  }
  const futureWindowCount=futureGroups.size;
- if(futureWindowCount!==41||assignedPhase.future!==265||dailyLoadCounts[4]+dailyLoadCounts[5]+dailyLoadCounts[6]!==132){
+ if(futureWindowCount!==41||assignedPhase.future!==265||dailyLoadCounts[4]+dailyLoadCounts[5]+dailyLoadCounts[6]!==135){
   state.masterScheduleError='Date-window audit failed: expected 41 future chapters, 265 locked lectures and 135 study days.';return false;
  }
  state.masterScheduleVersion=MASTER_PLAN_VERSION;
