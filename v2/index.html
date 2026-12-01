@@ -26,7 +26,7 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-05-03',MASTER_REVISION_START='2027-05-04',MASTER_END='2027-05-30',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v15-future-windows-locked';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-05-06',MASTER_REVISION_START='2027-05-07',MASTER_END='2027-06-02',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v15-future-windows-locked';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Mohit Dadheech Sir (source PDF faculty: Kunwar Om Pandey Sir)','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
@@ -85,7 +85,7 @@ function assignMasterSchedule(){
  for(let d=MASTER_START;d<=MASTER_LECTURE_END;d=addDays(d,1)){
   if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
  }
- if(dates.length!==132){state.masterScheduleError='Date calculation failed: expected 132 non-Sunday study days, found '+dates.length+'.';return false}
+ if(dates.length!==135){state.masterScheduleError='Date calculation failed: expected 135 non-Sunday study days, found '+dates.length+'.';return false}
 
  const queues={},initialPhase={},assignedPhase={current:0,backlog:0,future:0},assignedBySubject={};
  SUBJECTS.forEach(s=>{
@@ -156,6 +156,7 @@ function assignMasterSchedule(){
   const starts=Object.entries(MASTER_FUTURE_WINDOWS).filter(([k])=>k.startsWith(s+'|')).map(([,v])=>v[0]);
   earliestFuture[s]=starts.length?starts.sort()[0]:MASTER_END;
  });
+ const backlogDeadline={...earliestFuture,'Physical Chemistry':'2027-05-07'};
  const currentTakenToday={},backlogTakenToday={};
  for(const date of dates){
   SUBJECTS.forEach(s=>{currentTakenToday[s]=false;backlogTakenToday[s]=0;});
@@ -163,18 +164,18 @@ function assignMasterSchedule(){
   for(let slot=0;slot<remainingSlots;slot++){
    const candidates=[];
    SUBJECTS.forEach((s,order)=>{
-    const q=queues[s],pending=q.current.length+q.backlog.length,deadline=earliestFuture[s];
+    const q=queues[s],pending=q.current.length+q.backlog.length,deadline=backlogDeadline[s];
     if(!pending||date>=deadline)return;
     const daysLeft=dates.filter(d=>d>=date&&d<deadline).length;
     if(q.current.length&&!currentTakenToday[s]){
-     candidates.push({subject:s,phase:'current',urgency:pending/Math.max(1,daysLeft)+0.20,order});
+     candidates.push({subject:s,phase:'current',deadline,urgency:pending/Math.max(1,daysLeft)+0.20,order});
     }
     if(q.backlog.length&&backlogTakenToday[s]<2){
-     candidates.push({subject:s,phase:'backlog',urgency:pending/Math.max(1,daysLeft),order});
+     candidates.push({subject:s,phase:'backlog',deadline,urgency:pending/Math.max(1,daysLeft),order});
     }
    });
    if(!candidates.length)break;
-   candidates.sort((a,b)=>b.urgency-a.urgency||(a.phase==='current'?-1:0)-(b.phase==='current'?-1:0)||a.order-b.order);
+   candidates.sort((a,b)=>a.deadline.localeCompare(b.deadline)||b.urgency-a.urgency||(a.phase==='current'?-1:0)-(b.phase==='current'?-1:0)||a.order-b.order);
    const chosen=candidates[0],lecture=queues[chosen.subject][chosen.phase].shift();
    if(!lecture){state.masterScheduleError='Queue mismatch for '+chosen.subject+' on '+date+'.';return false}
    lecture.phase=chosen.phase;lecture.plannedDate=date;
@@ -183,7 +184,7 @@ function assignMasterSchedule(){
    else backlogTakenToday[chosen.subject]++;
   }
   for(const s of SUBJECTS){
-   if(date>=earliestFuture[s]&&(queues[s].current.length||queues[s].backlog.length)){
+   if(date>=backlogDeadline[s]&&(queues[s].current.length||queues[s].backlog.length)){
     state.masterScheduleError=s+' backlog/current lectures do not fit before the next PDF chapter window beginning '+earliestFuture[s]+'.';return false;
    }
   }
@@ -203,7 +204,7 @@ function assignMasterSchedule(){
  }
  const futureWindowCount=futureGroups.size;
  if(futureWindowCount!==41||assignedPhase.future!==265||dailyLoadCounts[4]+dailyLoadCounts[5]+dailyLoadCounts[6]!==132){
-  state.masterScheduleError='Date-window audit failed: expected 41 future chapters, 265 locked lectures and 132 study days.';return false;
+  state.masterScheduleError='Date-window audit failed: expected 41 future chapters, 265 locked lectures and 135 study days.';return false;
  }
  state.masterScheduleVersion=MASTER_PLAN_VERSION;
  state.masterScheduleError='';
@@ -246,7 +247,7 @@ function dashboard(){
  const sum=a=>a.reduce((n,x)=>n+x.items.length,0),label=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
  const audit=plan.assigned===MASTER_TOTAL&&plan.flat.length===MASTER_TOTAL?'655 / 655 source entries assigned exactly once':'Check needed: '+plan.assigned+' assigned out of '+MASTER_TOTAL;
  const stage=entry.sunday?'Sunday test / analysis':entry.revision?'Final revision: '+entry.revisionTitle:entry.items.length+' source lectures scheduled';
- $('#view').innerHTML='<div class="intro"><div><div class="eyebrow">NEET UG 2027 · ONE MASTER PLAN</div><h2>Today’s complete study list</h2><div class="muted">655 original source entries · teacher-current chapters + your backlog + next syllabus sequence. First pass through 17 April.</div></div><div class="actions"><button class="btn" onclick="app.go(\'calendar\')">Open timetable →</button><button class="btn primary" onclick="app.go(\'batch\')">Full study plan</button></div></div><div class="grid stats">'+stat('Master lectures',plan.flat.length,'Six original planner PDFs')+stat('Completed',done,'Only source entries')+stat('Pending total',pending,'Not yet completed')+stat('Carry-forward backlog',overdue.length,'Pending before selected date')+'</div><section class="card"><div class="row" style="justify-content:space-between"><h3>Selected date · '+label(day)+'</h3><input class="field" type="date" min="'+MASTER_START+'" max="'+MASTER_END+'" value="'+day+'" onchange="app.setDate(this.value)"></div><div class="notice good">'+audit+'. 132 study days carry 4–6 source entries each through 3 May; 4–30 May is reserved for revision and mocks.</div><h3>1. '+esc(stage)+'</h3>'+dayFocusHTML(entry)+'<h3>2. Pending carry-forward backlog · '+overdue.length+'</h3>'+masterOverdueHTML(overdue)+'<h3>3. Daily practice / revision tasks</h3>'+dayPracticeHTML(entry)+'<div class="notice">'+dailyBudgetHTML(entry)+'</div></section><div class="grid two" style="margin-top:14px"><section class="card"><h3>This week · '+label(weekStart)+'</h3><strong style="font-size:28px">'+sum(week)+' new lectures</strong><p class="muted small">'+week.reduce((n,x)=>n+x.items.filter(l=>l.status==='Completed').length,0)+' completed in this date range · Sunday is test / analysis day.</p></section><section class="card"><h3>'+new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><strong style="font-size:28px">'+sum(month)+' new lectures</strong><p class="muted small">'+month.filter(x=>x.revision).length+' final-revision days · '+month.filter(x=>x.sunday).length+' Sundays for tests.</p></section></div><section class="card" style="margin-top:14px"><h3>Daily subject distribution · selected date</h3><p class="muted small">'+SUBJECTS.map(s=>s+': '+entry.items.filter(x=>x.subject===s).length).join(' · ')+'</p></section>';
+ $('#view').innerHTML='<div class="intro"><div><div class="eyebrow">NEET UG 2027 · ONE MASTER PLAN</div><h2>Today’s complete study list</h2><div class="muted">655 original source entries · teacher-current chapters + your backlog + next syllabus sequence. First pass through 17 April.</div></div><div class="actions"><button class="btn" onclick="app.go(\'calendar\')">Open timetable →</button><button class="btn primary" onclick="app.go(\'batch\')">Full study plan</button></div></div><div class="grid stats">'+stat('Master lectures',plan.flat.length,'Six original planner PDFs')+stat('Completed',done,'Only source entries')+stat('Pending total',pending,'Not yet completed')+stat('Carry-forward backlog',overdue.length,'Pending before selected date')+'</div><section class="card"><div class="row" style="justify-content:space-between"><h3>Selected date · '+label(day)+'</h3><input class="field" type="date" min="'+MASTER_START+'" max="'+MASTER_END+'" value="'+day+'" onchange="app.setDate(this.value)"></div><div class="notice good">'+audit+'. 135 study days carry 4–6 source entries each through 6 May; 7 May–2 June is reserved for revision and mocks.</div><h3>1. '+esc(stage)+'</h3>'+dayFocusHTML(entry)+'<h3>2. Pending carry-forward backlog · '+overdue.length+'</h3>'+masterOverdueHTML(overdue)+'<h3>3. Daily practice / revision tasks</h3>'+dayPracticeHTML(entry)+'<div class="notice">'+dailyBudgetHTML(entry)+'</div></section><div class="grid two" style="margin-top:14px"><section class="card"><h3>This week · '+label(weekStart)+'</h3><strong style="font-size:28px">'+sum(week)+' new lectures</strong><p class="muted small">'+week.reduce((n,x)=>n+x.items.filter(l=>l.status==='Completed').length,0)+' completed in this date range · Sunday is test / analysis day.</p></section><section class="card"><h3>'+new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><strong style="font-size:28px">'+sum(month)+' new lectures</strong><p class="muted small">'+month.filter(x=>x.revision).length+' final-revision days · '+month.filter(x=>x.sunday).length+' Sundays for tests.</p></section></div><section class="card" style="margin-top:14px"><h3>Daily subject distribution · selected date</h3><p class="muted small">'+SUBJECTS.map(s=>s+': '+entry.items.filter(x=>x.subject===s).length).join(' · ')+'</p></section>';
 }
 function dayTasks(date){const p=integratedSchedule().byDate[date];return p?p.items:[]}
 function taskList(rows){if(!rows.length)return '<div class="empty">No lecture entries assigned to this date.</div>';return rows.map(x=>'<div class="task"><input type="checkbox" '+(x.status==='Completed'?'checked':'')+' onchange="app.toggle(\''+x.id+'\',this.checked)"><div style="flex:1"><b>'+esc(x.id+' · '+x.chapter+' — '+x.topic)+'</b><small>'+esc(x.subject)+' · '+esc(x.status)+' · '+fmt(x.plannedDate)+'</small></div><select class="field" style="padding:6px" onchange="app.status(\''+x.id+'\',this.value)"><option '+(x.status==='Not Started'?'selected':'')+'>Not Started</option><option '+(x.status==='In Progress'?'selected':'')+'>In Progress</option><option '+(x.status==='Completed'?'selected':'')+'>Completed</option></select></div>').join('')}
@@ -400,7 +401,7 @@ function integratedSchedule(){
 }
 function dailyBudgetHTML(entry){
  if(entry.sunday)return 'Sunday: follow the staged weekly test in the Test Log, analyse all questions, repair weak topics and keep the rest of the day lighter. No fixed new-lecture quota.';
- if(entry.revision)return 'Final revision block: aim for 8–9 focused hours, with subject revision, timed sectional practice and error correction. No new source lectures; on 30 May keep recall light and protect sleep.';
+ if(entry.revision)return 'Final revision block: aim for 8–9 focused hours, with subject revision, timed sectional practice and error correction. No new source lectures; on 2 June keep recall light and protect sleep.';
  return '12 hours 15 minutes of focused work on heavy first-pass days: five or six source entries in three lecture blocks (2.5 hours each, 7.5 hours total); NCERT / active recall 1 hour; MCQs / PYQs 1.5 hours; spaced revision + error log 1 hour; buffer 30 minutes. Meal, prayer and rest gaps are shown separately in Daily Routine. Actual video lengths are not in the source PDFs; use a comfortable playback speed only if it preserves understanding. If a block runs long, move remaining work and protect 7–8 hours of sleep.';
 }
 function masterTaskHTML(x){
