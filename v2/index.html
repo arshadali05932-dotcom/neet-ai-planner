@@ -222,7 +222,7 @@ function assignMasterSchedule(){
   revisionStart:MASTER_REVISION_START,revisionEnd:MASTER_END,subjectCounts:counts,
   phaseCounts:assignedPhase,dailyLoadCounts,lockedFutureChapters:futureWindowCount,
   lockedFutureLectures:assignedPhase.future,lockedChapterRanges,
-  sequenceRule:'Future chapters retain their shifted PDF chapter start/end windows; current lectures and backlog are scheduled before each subject’s first future chapter window.'
+  sequenceRule:'Future chapters retain shifted PDF chapter start/end windows; current lectures and backlog are prioritized toward each subject’s first future window and may continue alongside later future chapters.'
  };
  return true;
 }
