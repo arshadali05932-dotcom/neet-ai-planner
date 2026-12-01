@@ -234,7 +234,7 @@ function calendar(){
  else for(let d=start;d<=end;d=addDays(d,1))dates.push(d);
  const labelDay=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric'});
  const dayCard=d=>{
-  if(!d)return '<div></div>';const entry=plan.byDate[d],count=entry?.items.length||0,rev=revisionsForDate(d).length,tests=state.tests.filter(t=>t.date===d).length;
+  if(!d)return '<div></div>';const entry=plan.byDate[d],count=(entry?.items.length||0)+(entry?.extraItems.length||0),rev=revisionsForDate(d).length,tests=state.tests.filter(t=>t.date===d).length;
   const focus=entry?.revision?'<div class="event rev">Final revision</div>':entry?.sunday?'<div class="event test">Weekly test / analysis</div>':'';
   return '<div class="day '+(d===state.selectedDate?'selected ':'')+(d===todayISO()?'today':'')+'" onclick="app.setDate(\''+d+'\')"><div class="num">'+Number(d.slice(8))+'</div><small>'+count+' new lectures · '+rev+' revisions</small>'+focus+((count&&entry)?entry.items.slice(0,2).map(x=>'<div class="event">'+esc(x.subject+' · '+x.id)+'</div>').join('')+(entry.extraItems.length?'<div class="event test">Extra backlog: '+entry.extraItems.length+'</div>':''):'')+(tests?'<div class="event test">Test scheduled</div>':'')+'</div>';
  };
@@ -374,7 +374,7 @@ function dailyBudgetHTML(entry){
  return 'Date-locked current syllabus: '+entry.items.length+' source entries on the exact dates from the workbook. Extra-time backlog: '+entry.extraItems.length+' pre-1-Dec lecture(s) in a separate evening block. Exact video lengths are not listed in the tracker; use the extra block as additional time and keep the current-syllabus dates unchanged.';
 }
 function masterTaskHTML(x){
- const done=x.status==='Completed',phase=x.phase==='current'?'Teacher current':x.phase==='backlog'?'Your backlog':'Next syllabus sequence';
+ const done=x.status==='Completed',phase=x.phase==='current'?'Date-locked PDF schedule':x.phase==='backlog'?'Extra-time backlog':'Next syllabus sequence';
  const dates=x.phase==='backlog'?'Source schedule '+fmt(x.sourcePlannedDate)+' · Extra date '+fmt(x.plannedDate):'Source schedule date locked · '+fmt(x.plannedDate);return "<div class='task'><input type='checkbox' "+(done?'checked':'')+" onchange='app.toggle(&quot;"+x.id+"&quot;,this.checked)'><div style='flex:1'><b>"+esc(x.id)+' · '+esc(x.subject)+' · '+esc(x.chapter)+"</b><small>"+esc(x.topic)+' · '+esc(phase)+' · '+esc(x.status||'Not Started')+' · '+dates+"</small></div><span class='pill "+(done?'done':(x.status==='In Progress'?'progressing':''))+"'>"+(done?'Completed':esc(x.status||'Not Started'))+"</span></div>";
 }
 function masterOverdueHTML(rows){
@@ -425,7 +425,7 @@ function ensureSuggestedRoutines(){
    groups.forEach((group,i)=>{if(!group.length)return;const label=group.map(x=>x.id+' '+x.subject+' — '+x.chapter+' / '+x.topic).join(' | '),subs=[...new Set(group.map(x=>x.subject))];add(d,slots[i][0],slots[i][1],'Source lecture block '+(i+1)+': '+label,subs.length===1?subs[0]:'General','Lecture',group.length+' exact source entries','Mark the same source entries complete; do not create duplicates for live classes')});
    if(day.extraItems.length){const extraLabel=day.extraItems.map(x=>x.id+' '+x.subject+' — '+x.chapter+' / '+x.topic).join(' | ');add(d,'19:00','22:30','Extra-time backlog block: '+extraLabel,'General','Extra backlog',day.extraItems.length+' pre-1-Dec source lecture(s)','Additional focused study after the date-locked PDF lecture plan; use actual video duration and protect sleep')}
    add(d,'14:30','15:30','NCERT reading + active recall for today’s chapters','General','NCERT / Notes','1 hour','Read relevant NCERT and recall without notes');
-   add(d,'15:30','17:00','Topic-linked MCQs / PYQs from today’s source entries','General','MCQ Practice',(15*day.items.length+10)+' questions / 90 minutes','Prioritise accuracy and mark guessed answers');
+   add(d,'15:30','17:00','Topic-linked MCQs / PYQs from today’s source entries','General','MCQ Practice',(15*(day.items.length+day.extraItems.length)+10)+' questions / 90 minutes','Prioritise accuracy and mark guessed answers');
    add(d,'17:30','18:30','Revision + error-log correction','General','Revision','1 hour','R+1 / R+7 / R+21 and reattempt previous mistakes');
    add(d,'18:30','19:00','Buffer / catch-up','General','Other','30 minutes','Use only if a video or question set runs longer');
    add(d,'08:00','08:30','Breakfast / rest','General','Break','30 minutes','Adjust for your actual meal and prayer routine');
@@ -447,7 +447,7 @@ function ensureIntegratedTests(){
 }
 function batchPlan(){
  const plan=integratedSchedule(),selected=state.batchPlanDate||state.selectedDate||MASTER_START,day=plan.byDate[selected]||plan.byDate[MASTER_START],weekStart=(()=>{const d=new Date(selected+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
- const week=Array.from({length:7},(_,i)=>plan.byDate[addDays(weekStart,i)]).filter(Boolean),month=Object.values(plan.byDate).filter(x=>x.date.slice(0,7)===selected.slice(0,7)),sum=a=>a.reduce((n,x)=>n+x.items.length,0),done=doneCount(),overdue=masterBacklog(selected);
+ const week=Array.from({length:7},(_,i)=>plan.byDate[addDays(weekStart,i)]).filter(Boolean),month=Object.values(plan.byDate).filter(x=>x.date.slice(0,7)===selected.slice(0,7)),sum=a=>a.reduce((n,x)=>n+x.items.length+x.extraItems.length,0),done=doneCount(),overdue=masterBacklog(selected);
  const label=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),groups=new Map();
  plan.flat.forEach(l=>{const key=l.subject+'||'+l.chapter,old=groups.get(key)||{subject:l.subject,chapter:l.chapter,count:0,first:Infinity};old.count++;old.first=Math.min(old.first,sourceDateValue(l));groups.set(key,old)});
  const rows=[...groups.values()].sort((a,b)=>SUBJECTS.indexOf(a.subject)-SUBJECTS.indexOf(b.subject)||a.first-b.first||a.chapter.localeCompare(b.chapter)).map(x=>'<tr><td>'+esc(MASTER_TEACHERS[x.subject]||'')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.chapter)+'</td><td>'+x.count+'</td></tr>').join('');
