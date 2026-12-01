@@ -398,7 +398,7 @@ function ensureSuggestedRoutines(){
  const existingSuggested=new Set(state.routineBlocks.filter(x=>x.suggested).map(x=>x.date));
  const add=(date,startTime,endTime,activity,subject,type,target,extra)=>{
   if(existingSuggested.has(date))return;
-  const block={id:'suggested-'+date+'-'+state.routineBlocks.length,date,startTime,endTime,activity,subject,type,target,extra,done:legacyDone.has(date+'||'+activity),suggested:true};
+  const block={id:'suggested-'+date+'-'+state.routineBlocks.length,date,startTime,endTime,activity,subject,type,target,extra,done:false,suggested:true};
   state.routineBlocks.push(block);
  };
  const plan=integratedSchedule();
