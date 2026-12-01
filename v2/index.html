@@ -71,6 +71,7 @@ function sortSourceOrder(list){
   .flatMap(g=>g.rows.sort((a,b)=>lectureNumber(a)-lectureNumber(b)||sourceDateValue(a)-sourceDateValue(b)||String(a.id).localeCompare(String(b.id))));
 }
 function assignMasterSchedule(){
+ state.masterScheduleError='';
  const rows=masterLectureRows(),counts={};
  SUBJECTS.forEach(s=>counts[s]=rows.filter(x=>x.subject===s).length);
  const ids=new Set(rows.map(x=>x.id));
