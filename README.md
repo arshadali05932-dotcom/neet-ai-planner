@@ -4,7 +4,7 @@ A local-first NEET preparation workspace seeded from the supplied `NEET_2027_Tra
 
 ## Included in this build
 - **655 lecture records** across Physics, Physical Chemistry, Inorganic Chemistry, Organic Chemistry, Botany and Zoology.
-- **119 first-pass study days**, 1 December 2026 through 17 April 2027, with the 655 source entries assigned at five or six per study day. A final revision window runs 18 April–1 May.
+- **135 first-pass study days**, 1 December 2026 through 6 May 2027, with 655 source entries assigned at four to six per study day. Future chapters keep their PDF chapter start/end windows (shifted 28 days to match the revised 1 December start); current lectures and backlog are rescheduled around those locked windows. A final revision window runs 7 May–2 June.
 - **26 weekly plans**, **7 monthly milestone plans** and **26 planned tests**.
 - Day / Week / Month calendar views, with weekly subject focus and monthly milestones.
 - Lecture search, subject filter and per-lecture status tracking.
@@ -32,10 +32,10 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - The repository is public. The compressed study plan is included in the repository; do not add passwords, API keys or private personal data.
 
 ## Important limitations
-- 2 May 2027 is a provisional revision/mock target used for planning, not an asserted official NEET UG 2027 exam date.
+- 2 June 2027 is a provisional revision/mock target used for planning, not an asserted official NEET UG 2027 exam date.
 - The schedule is a planning model derived from the supplied workbook, not a substitute for checking the final official NEET UG 2027 syllabus and bulletin when published.
 - Seed lectures remain date-based; the new Daily Routine lets you assign exact clock-time slots without changing the source lecture catalogue.
-- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 12-hour-15-minute first-pass and 8–9-hour revision budgets are working targets.
+- The planner exposes one-at-a-time rescheduling for overdue source entries; review the weekly load after moving a task. Daily video duration is not present in the source PDFs, so the 10–12-hour first-pass and 8–9-hour revision budgets are working targets.
 - The command assistant is rule-based local logic, not a connected ChatGPT model.
 - Offline caching starts after the first successful online load. Browser storage can still be cleared by the operating system/browser.
 - ChatGPT API integration is not included. Never place an API key in public browser code; a future API integration needs a secure server-side component and separate API billing.
@@ -45,6 +45,7 @@ Open **Settings → Pages**. Choose **Deploy from a branch**, select `main` and 
 - Fixed custom task completion and separated revision completion from lecture completion.
 - Added persistent test-result entry and included it in JSON backups.
 - Added weekly subject-focus and monthly milestone panels.
+- Replanned the 655-entry master schedule: locked 41 future chapter windows (265 lectures), scheduled current/backlog work around them, extended first-pass catch-up through 6 May, and added per-day quota reconciliation.
 - Added app-shell service-worker caching for offline reopening after first load.
 
 
