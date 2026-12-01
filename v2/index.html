@@ -26,7 +26,7 @@ const fmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OLD_SCHEDULE_START='2026-11-03',OLD_SCHEDULE_END='2027-05-02',NEW_SCHEDULE_START='2026-12-01',SCHEDULE_SHIFT_DAYS=28;
 
-const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-04-17',MASTER_REVISION_START='2027-04-18',MASTER_END='2027-05-01',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v14-sequence-locked';
+const MASTER_START='2026-12-01',MASTER_LECTURE_END='2027-05-03',MASTER_REVISION_START='2027-05-04',MASTER_END='2027-05-30',MASTER_TOTAL=655,MASTER_PLAN_VERSION='655-master-2026-12-01-v15-future-windows-locked';
 const MASTER_BRANCH_COUNTS={'Physics':219,'Physical Chemistry':80,'Inorganic Chemistry':57,'Organic Chemistry':81,'Botany':109,'Zoology':109};
 const MASTER_TEACHERS={'Physics':'Manish Raj Sir','Physical Chemistry':'Sudhanshu Kumar Sir','Inorganic Chemistry':'Mohit Dadheech Sir (source PDF faculty: Kunwar Om Pandey Sir)','Organic Chemistry':'Pankaj Sijariya Sir','Botany':'Rupesh Chaudhary Sir','Zoology':'Dr. Akanksha Agarwal Ma’am'};
 function isMasterLecture(l){return /^(PHY|PCH|ICH|OCH|BOT|ZOO)-\d+$/i.test(String(l&&l.id||''))}
@@ -41,6 +41,8 @@ const CURRENT_BASELINE={
  'Zoology':{chapter:'Biomolecules',progress:3,backlog:['Structural Organization in Animals','Breathing and Exchange of Gases','Body Fluids and Circulation','Excretory Products & their Elimination','Locomotion & Movement','Neural Control & Coordination','Chemical Coordination & Integration','Animal Kingdom']}
 };
 function chapterKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+const MASTER_FUTURE_WINDOWS={"Physics|Electric Charges and Fields":["2027-03-05","2027-03-12",10],"Physics|Electrostatic Potential and Capacitance":["2027-03-12","2027-03-18",9],"Physics|Current Electricity":["2027-03-19","2027-03-24",9],"Physics|Moving Charges and Magnetism":["2027-03-25","2027-03-30",8],"Physics|Magnetism and Matter":["2027-03-31","2027-04-02",4],"Physics|Electromagnetic Induction":["2027-04-02","2027-04-06",6],"Physics|Alternating Current":["2027-04-07","2027-04-09",5],"Physics|Electromagnetic Waves":["2027-04-10","2027-04-12",3],"Physics|Ray Optics and Optical Instruments":["2027-04-13","2027-04-19",10],"Physics|Wave Optics":["2027-04-20","2027-04-22",5],"Physics|Dual Nature of Radiation and Matter":["2027-04-23","2027-04-24",3],"Physics|Atoms":["2027-04-24","2027-04-27",3],"Physics|Nuclei":["2027-04-27","2027-04-29",3],"Physics|Semiconductor Electronics: Materials, Devices and Simple Circuits":["2027-04-29","2027-05-03",5],"Physical Chemistry|Practical Physical Chemistry":["2027-04-29","2027-05-01",2],"Inorganic Chemistry|The p-Block Elements":["2027-02-13","2027-03-04",8],"Inorganic Chemistry|The d and f-Block Elements":["2027-03-06","2027-03-18",5],"Inorganic Chemistry|Coordination Compound":["2027-03-20","2027-04-16",11],"Inorganic Chemistry|Salt Analysis":["2027-04-20","2027-04-30",5],"Organic Chemistry|Organic Chemistry: Some Basic principles and Techniques (GOC)":["2027-01-09","2027-01-30",12],"Organic Chemistry|Hydrocarbons":["2027-02-02","2027-02-23",12],"Organic Chemistry|Haloalkanes and Haloarenes":["2027-02-25","2027-03-12",9],"Organic Chemistry|Alcohols, Ethers and Phenols":["2027-03-13","2027-03-26",7],"Organic Chemistry|Aldehydes, Ketones and Carboxylic Acids":["2027-03-27","2027-04-13",9],"Organic Chemistry|Amines":["2027-04-14","2027-04-20",4],"Organic Chemistry|Biomolecules":["2027-04-21","2027-04-27",4],"Organic Chemistry|Purification and Qualitative and quantitative analysis":["2027-04-29","2027-05-01",2],"Botany|Plant Growth and Development":["2027-02-16","2027-02-20",5],"Botany|Sexual Reproduction in Flowering Plants":["2027-02-23","2027-03-06",10],"Botany|Principle of Inheritance and Variation":["2027-03-09","2027-03-25",13],"Botany|Molecular Basis of Inheritance":["2027-03-26","2027-04-09",11],"Botany|Microbes in Human Welfare":["2027-04-10","2027-04-14",3],"Botany|Organisms and Population":["2027-04-15","2027-04-21",5],"Botany|Ecosystem":["2027-04-22","2027-04-27",4],"Botany|Biodiversity and Conservation":["2027-04-28","2027-05-01",3],"Zoology|Human Reproduction":["2027-03-10","2027-03-23",10],"Zoology|Reproductive Health":["2027-03-24","2027-03-30",5],"Zoology|Human Health and Diseases":["2027-03-31","2027-04-10",9],"Zoology|Evolution":["2027-04-13","2027-04-20",6],"Zoology|Biotechnology: Principles & Processes":["2027-04-21","2027-04-27",5],"Zoology|Biotechnology and its Applications":["2027-04-28","2027-05-01",3]};
+function futureWindowKey(subject,chapter){return subject+'|'+chapter;}
 function phaseForLecture(l){
  const b=CURRENT_BASELINE[l.subject];if(!b)return 'future';
  const ch=chapterKey(l.chapter),cur=chapterKey(b.chapter),n=Number(l.lectureNumber||l.sourceLectureNumber||l.number||String(l.id).split('-').pop());
@@ -83,110 +85,134 @@ function assignMasterSchedule(){
  for(let d=MASTER_START;d<=MASTER_LECTURE_END;d=addDays(d,1)){
   if(new Date(d+'T12:00:00').getDay()!==0)dates.push(d);
  }
- if(dates.length!==119){state.masterScheduleError='Date calculation failed: expected 119 lecture study days, found '+dates.length+'.';return false}
+ if(dates.length!==132){state.masterScheduleError='Date calculation failed: expected 132 non-Sunday study days, found '+dates.length+'.';return false}
 
- const phaseRows={},initialPhase={},assignedPhase={},assignedBySubject={};
+ const queues={},initialPhase={},assignedPhase={current:0,backlog:0,future:0},assignedBySubject={};
  SUBJECTS.forEach(s=>{
   const subjectRows=rows.filter(l=>l.subject===s);
-  subjectRows.forEach(l=>{l.phase=phaseForLecture(l)});
-  phaseRows[s]={
+  subjectRows.forEach(l=>{l.phase=phaseForLecture(l);l.plannedDate='';});
+  queues[s]={
    current:sortSourceOrder(subjectRows.filter(l=>l.phase==='current')),
-   backlog:sortSourceOrder(subjectRows.filter(l=>l.phase==='backlog')),
-   future:sortSourceOrder(subjectRows.filter(l=>l.phase==='future'))
+   backlog:sortSourceOrder(subjectRows.filter(l=>l.phase==='backlog'))
   };
-  initialPhase[s]={
-   current:phaseRows[s].current.length,
-   backlog:phaseRows[s].backlog.length,
-   future:phaseRows[s].future.length
-  };
-  assignedPhase[s]={current:0,backlog:0,future:0};
+  initialPhase[s]={current:queues[s].current.length,backlog:queues[s].backlog.length,future:subjectRows.filter(l=>l.phase==='future').length};
   assignedBySubject[s]=0;
+ });
 
-  const baseline=CURRENT_BASELINE[s];
-  const currentAll=subjectRows.filter(l=>chapterKey(l.chapter)===chapterKey(baseline.chapter));
-  const futureAll=subjectRows.filter(l=>l.phase==='future');
-  const currentEnd=Math.max(...currentAll.map(sourceDateValue).filter(Number.isFinite));
-  const futureStart=Math.min(...futureAll.map(sourceDateValue).filter(Number.isFinite));
-  if(Number.isFinite(currentEnd)&&Number.isFinite(futureStart)&&futureStart<currentEnd){
-   state.masterScheduleError=s+' source-order check failed: a future chapter starts in the PDF before the current chapter ends. No schedule was generated.';
+ const dateIndex=new Map(dates.map((d,i)=>[d,i]));
+ const futureGroups=new Map();
+ rows.filter(l=>l.phase==='future').forEach(l=>{
+  const k=futureWindowKey(l.subject,l.chapter);
+  if(!futureGroups.has(k))futureGroups.set(k,[]);
+  futureGroups.get(k).push(l);
+ });
+ const fixedByDate=Object.fromEntries(dates.map(d=>[d,[]]));
+ const lockedChapterRanges={};
+ for(const [key,list] of futureGroups){
+  const win=MASTER_FUTURE_WINDOWS[key];
+  if(!win){state.masterScheduleError='Missing locked PDF date window for future chapter: '+key+'. No schedule was generated.';return false}
+  const [first,last,expectedCount]=win;
+  if(list.length!==expectedCount){state.masterScheduleError='Source count mismatch for '+key+': expected '+expectedCount+', found '+list.length+'.';return false}
+  const slots=dates.filter(d=>d>=first&&d<=last);
+  if(slots.length<2||!dateIndex.has(first)||!dateIndex.has(last)){
+   state.masterScheduleError='Invalid future chapter window for '+key+': '+first+' to '+last+'.';return false;
   }
+  list.sort((a,b)=>lectureNumber(a)-lectureNumber(b)||String(a.id).localeCompare(String(b.id)));
+  list.forEach((lecture,i)=>{
+   const j=list.length===1?0:Math.round(i*(slots.length-1)/(list.length-1));
+   const date=slots[j];
+   lecture.plannedDate=date;
+   fixedByDate[date].push(lecture);
+   assignedPhase.future++;
+   assignedBySubject[lecture.subject]++;
+  });
+  const assignedDates=list.map(x=>x.plannedDate);
+  if(Math.min(...assignedDates.map(d=>dateIndex.get(d)))!==dateIndex.get(first)||
+     Math.max(...assignedDates.map(d=>dateIndex.get(d)))!==dateIndex.get(last)){
+   state.masterScheduleError='Future chapter boundary validation failed for '+key+'.';return false;
+  }
+  lockedChapterRanges[key]={start:first,end:last,lectures:list.length};
+ }
+
+ const dailyQuota={};
+ dates.forEach(d=>{
+  const fixed=fixedByDate[d].length;
+  if(fixed>6){state.masterScheduleError='Future date window overload on '+d+': '+fixed+' locked lectures. The plan needs a longer window.';return}
+  dailyQuota[d]=Math.max(5,fixed);
  });
  if(state.masterScheduleError)return false;
+ let excess=dates.reduce((n,d)=>n+dailyQuota[d],0)-MASTER_TOTAL;
+ const reduceCandidates=dates.filter(d=>fixedByDate[d].length<=4).sort((a,b)=>fixedByDate[a].length-fixedByDate[b].length||a.localeCompare(b));
+ for(const d of reduceCandidates){
+  if(excess<=0)break;
+  if(dailyQuota[d]>Math.max(4,fixedByDate[d].length)){dailyQuota[d]--;excess--;}
+ }
+ if(excess!==0){state.masterScheduleError='Daily capacity check failed: future chapter windows leave no balanced 4–6 lecture allocation for all 655 entries.';return false}
+ const dailyLoadCounts={4:0,5:0,6:0};
+ dates.forEach(d=>dailyLoadCounts[dailyQuota[d]]++);
 
- const assignedByPhase={current:0,backlog:0,future:0};
- const dailyLoadCounts={5:0,6:0};
- let assigned=0;
-
- dates.forEach((date,i)=>{
-  const quota=Math.floor((i+1)*MASTER_TOTAL/dates.length)-Math.floor(i*MASTER_TOTAL/dates.length);
-  const currentPendingAtStart={},currentTakenToday={};
-  SUBJECTS.forEach(s=>{
-   currentPendingAtStart[s]=phaseRows[s].current.length>0;
-   currentTakenToday[s]=false;
-  });
-
-  for(let slot=0;slot<quota;slot++){
+ const earliestFuture={};
+ SUBJECTS.forEach(s=>{
+  const starts=Object.entries(MASTER_FUTURE_WINDOWS).filter(([k])=>k.startsWith(s+'|')).map(([,v])=>v[0]);
+  earliestFuture[s]=starts.length?starts.sort()[0]:MASTER_END;
+ });
+ const currentTakenToday={},backlogTakenToday={};
+ for(const date of dates){
+  SUBJECTS.forEach(s=>{currentTakenToday[s]=false;backlogTakenToday[s]=0;});
+  let remainingSlots=dailyQuota[date]-fixedByDate[date].length;
+  for(let slot=0;slot<remainingSlots;slot++){
    const candidates=[];
    SUBJECTS.forEach((s,order)=>{
-    const q=phaseRows[s];
-    let phase='';
-    if(currentPendingAtStart[s]){
-     if(q.current.length&&!currentTakenToday[s])phase='current';
-     else if(q.backlog.length)phase='backlog';
-    }else{
-     const options=['backlog','future'].filter(p=>q[p].length);
-     if(options.length){
-      phase=options.sort((a,b)=>{
-       const ra=initialPhase[s][a]?assignedPhase[s][a]/initialPhase[s][a]:1;
-       const rb=initialPhase[s][b]?assignedPhase[s][b]/initialPhase[s][b]:1;
-       return ra-rb;
-      })[0];
-     }
+    const q=queues[s],pending=q.current.length+q.backlog.length,deadline=earliestFuture[s];
+    if(!pending||date>=deadline)return;
+    const daysLeft=dates.filter(d=>d>=date&&d<deadline).length;
+    if(q.current.length&&!currentTakenToday[s]){
+     candidates.push({subject:s,phase:'current',urgency:pending/Math.max(1,daysLeft)+0.20,order});
     }
-    if(phase){
-     const expected=((i+1)*counts[s])/dates.length;
-     const deficit=expected-assignedBySubject[s];
-     candidates.push({subject:s,phase,deficit,order});
+    if(q.backlog.length&&backlogTakenToday[s]<2){
+     candidates.push({subject:s,phase:'backlog',urgency:pending/Math.max(1,daysLeft),order});
     }
    });
-   if(!candidates.length){
-    state.masterScheduleError='Assignment stopped on '+date+': no eligible source lectures remained for '+quota+' required slots.';
-    return false;
-   }
-   candidates.sort((a,b)=>b.deficit-a.deficit||(a.phase==='current'?-1:0)-(b.phase==='current'?-1:0)||a.order-b.order);
-   const chosen=candidates[0],lecture=phaseRows[chosen.subject][chosen.phase].shift();
-   if(!lecture){
-    state.masterScheduleError='Assignment queue mismatch for '+chosen.subject+' on '+date+'.';
-    return false;
-   }
-   lecture.phase=chosen.phase;
-   lecture.plannedDate=date;
-   assigned++;
-   assignedBySubject[chosen.subject]++;
-   assignedByPhase[chosen.phase]++;
-   assignedPhase[chosen.subject][chosen.phase]++;
+   if(!candidates.length)break;
+   candidates.sort((a,b)=>b.urgency-a.urgency||(a.phase==='current'?-1:0)-(b.phase==='current'?-1:0)||a.order-b.order);
+   const chosen=candidates[0],lecture=queues[chosen.subject][chosen.phase].shift();
+   if(!lecture){state.masterScheduleError='Queue mismatch for '+chosen.subject+' on '+date+'.';return false}
+   lecture.phase=chosen.phase;lecture.plannedDate=date;
+   assignedPhase[chosen.phase]++;assignedBySubject[chosen.subject]++;
    if(chosen.phase==='current')currentTakenToday[chosen.subject]=true;
+   else backlogTakenToday[chosen.subject]++;
   }
-  dailyLoadCounts[quota]=(dailyLoadCounts[quota]||0)+1;
- });
-
- const remaining=SUBJECTS.reduce((n,s)=>n+phaseRows[s].current.length+phaseRows[s].backlog.length+phaseRows[s].future.length,0);
- if(assigned!==MASTER_TOTAL||remaining!==0||Object.values(assignedBySubject).reduce((a,b)=>a+b,0)!==MASTER_TOTAL){
-  state.masterScheduleError='Assignment check failed: '+assigned+' of 655 source entries assigned; '+remaining+' remain across the six subject queues.';
-  return false;
+  for(const s of SUBJECTS){
+   if(date>=earliestFuture[s]&&(queues[s].current.length||queues[s].backlog.length)){
+    state.masterScheduleError=s+' backlog/current lectures do not fit before the next PDF chapter window beginning '+earliestFuture[s]+'.';return false;
+   }
+  }
  }
- if(dailyLoadCounts[5]!==59||dailyLoadCounts[6]!==60){
-  state.masterScheduleError='Daily load check failed: expected 59 five-lecture days and 60 six-lecture days.';
-  return false;
+ const remaining=SUBJECTS.reduce((n,s)=>n+queues[s].current.length+queues[s].backlog.length,0);
+ if(remaining!==0||rows.some(l=>!dateIndex.has(l.plannedDate))||rows.some(l=>l.plannedDate<MASTER_START||l.plannedDate>MASTER_LECTURE_END)){
+  state.masterScheduleError='Assignment check failed: '+remaining+' current/backlog entries remain or a lecture is outside the 1 Dec–3 May study window.';return false;
  }
-
+ if(rows.length!==MASTER_TOTAL||Object.values(assignedBySubject).reduce((a,b)=>a+b,0)!==MASTER_TOTAL){
+  state.masterScheduleError='Final source-entry validation failed: not all 655 lectures were assigned exactly once.';return false;
+ }
+ for(const [key,list] of futureGroups){
+  const win=MASTER_FUTURE_WINDOWS[key],ds=list.map(x=>x.plannedDate).sort();
+  if(ds[0]!==win[0]||ds[ds.length-1]!==win[1]||list.some(x=>x.plannedDate<win[0]||x.plannedDate>win[1])){
+   state.masterScheduleError='Locked future chapter dates changed during final validation: '+key+'.';return false;
+  }
+ }
+ const futureWindowCount=futureGroups.size;
+ if(futureWindowCount!==41||assignedPhase.future!==265||dailyLoadCounts[4]+dailyLoadCounts[5]+dailyLoadCounts[6]!==132){
+  state.masterScheduleError='Date-window audit failed: expected 41 future chapters, 265 locked lectures and 132 study days.';return false;
+ }
  state.masterScheduleVersion=MASTER_PLAN_VERSION;
  state.masterScheduleError='';
  state.masterScheduleAudit={
-  sourceEntries:rows.length,uniqueIds:ids.size,assigned,lectureDays:dates.length,
+  sourceEntries:rows.length,uniqueIds:ids.size,assigned:rows.length,lectureDays:dates.length,
   revisionStart:MASTER_REVISION_START,revisionEnd:MASTER_END,subjectCounts:counts,
-  phaseCounts:assignedByPhase,dailyLoadCounts,
-  sequenceRule:'PDF chapter start dates and lecture numbers; future chapters unlock after teacher-current chapter is complete'
+  phaseCounts:assignedPhase,dailyLoadCounts,lockedFutureChapters:futureWindowCount,
+  lockedFutureLectures:assignedPhase.future,lockedChapterRanges,
+  sequenceRule:'Future chapters retain their shifted PDF chapter start/end windows; current lectures and backlog are scheduled before each subject’s first future chapter window.'
  };
  return true;
 }
@@ -220,7 +246,7 @@ function dashboard(){
  const sum=a=>a.reduce((n,x)=>n+x.items.length,0),label=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
  const audit=plan.assigned===MASTER_TOTAL&&plan.flat.length===MASTER_TOTAL?'655 / 655 source entries assigned exactly once':'Check needed: '+plan.assigned+' assigned out of '+MASTER_TOTAL;
  const stage=entry.sunday?'Sunday test / analysis':entry.revision?'Final revision: '+entry.revisionTitle:entry.items.length+' source lectures scheduled';
- $('#view').innerHTML='<div class="intro"><div><div class="eyebrow">NEET UG 2027 · ONE MASTER PLAN</div><h2>Today’s complete study list</h2><div class="muted">655 original source entries · teacher-current chapters + your backlog + next syllabus sequence. First pass through 17 April.</div></div><div class="actions"><button class="btn" onclick="app.go(\'calendar\')">Open timetable →</button><button class="btn primary" onclick="app.go(\'batch\')">Full study plan</button></div></div><div class="grid stats">'+stat('Master lectures',plan.flat.length,'Six original planner PDFs')+stat('Completed',done,'Only source entries')+stat('Pending total',pending,'Not yet completed')+stat('Carry-forward backlog',overdue.length,'Pending before selected date')+'</div><section class="card"><div class="row" style="justify-content:space-between"><h3>Selected date · '+label(day)+'</h3><input class="field" type="date" min="'+MASTER_START+'" max="'+MASTER_END+'" value="'+day+'" onchange="app.setDate(this.value)"></div><div class="notice good">'+audit+'. 119 study days carry 5 or 6 source entries each through 17 April; 18 April–1 May is reserved for revision and mocks.</div><h3>1. '+esc(stage)+'</h3>'+dayFocusHTML(entry)+'<h3>2. Pending carry-forward backlog · '+overdue.length+'</h3>'+masterOverdueHTML(overdue)+'<h3>3. Daily practice / revision tasks</h3>'+dayPracticeHTML(entry)+'<div class="notice">'+dailyBudgetHTML(entry)+'</div></section><div class="grid two" style="margin-top:14px"><section class="card"><h3>This week · '+label(weekStart)+'</h3><strong style="font-size:28px">'+sum(week)+' new lectures</strong><p class="muted small">'+week.reduce((n,x)=>n+x.items.filter(l=>l.status==='Completed').length,0)+' completed in this date range · Sunday is test / analysis day.</p></section><section class="card"><h3>'+new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><strong style="font-size:28px">'+sum(month)+' new lectures</strong><p class="muted small">'+month.filter(x=>x.revision).length+' final-revision days · '+month.filter(x=>x.sunday).length+' Sundays for tests.</p></section></div><section class="card" style="margin-top:14px"><h3>Daily subject distribution · selected date</h3><p class="muted small">'+SUBJECTS.map(s=>s+': '+entry.items.filter(x=>x.subject===s).length).join(' · ')+'</p></section>';
+ $('#view').innerHTML='<div class="intro"><div><div class="eyebrow">NEET UG 2027 · ONE MASTER PLAN</div><h2>Today’s complete study list</h2><div class="muted">655 original source entries · teacher-current chapters + your backlog + next syllabus sequence. First pass through 17 April.</div></div><div class="actions"><button class="btn" onclick="app.go(\'calendar\')">Open timetable →</button><button class="btn primary" onclick="app.go(\'batch\')">Full study plan</button></div></div><div class="grid stats">'+stat('Master lectures',plan.flat.length,'Six original planner PDFs')+stat('Completed',done,'Only source entries')+stat('Pending total',pending,'Not yet completed')+stat('Carry-forward backlog',overdue.length,'Pending before selected date')+'</div><section class="card"><div class="row" style="justify-content:space-between"><h3>Selected date · '+label(day)+'</h3><input class="field" type="date" min="'+MASTER_START+'" max="'+MASTER_END+'" value="'+day+'" onchange="app.setDate(this.value)"></div><div class="notice good">'+audit+'. 132 study days carry 4–6 source entries each through 3 May; 4–30 May is reserved for revision and mocks.</div><h3>1. '+esc(stage)+'</h3>'+dayFocusHTML(entry)+'<h3>2. Pending carry-forward backlog · '+overdue.length+'</h3>'+masterOverdueHTML(overdue)+'<h3>3. Daily practice / revision tasks</h3>'+dayPracticeHTML(entry)+'<div class="notice">'+dailyBudgetHTML(entry)+'</div></section><div class="grid two" style="margin-top:14px"><section class="card"><h3>This week · '+label(weekStart)+'</h3><strong style="font-size:28px">'+sum(week)+' new lectures</strong><p class="muted small">'+week.reduce((n,x)=>n+x.items.filter(l=>l.status==='Completed').length,0)+' completed in this date range · Sunday is test / analysis day.</p></section><section class="card"><h3>'+new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><strong style="font-size:28px">'+sum(month)+' new lectures</strong><p class="muted small">'+month.filter(x=>x.revision).length+' final-revision days · '+month.filter(x=>x.sunday).length+' Sundays for tests.</p></section></div><section class="card" style="margin-top:14px"><h3>Daily subject distribution · selected date</h3><p class="muted small">'+SUBJECTS.map(s=>s+': '+entry.items.filter(x=>x.subject===s).length).join(' · ')+'</p></section>';
 }
 function dayTasks(date){const p=integratedSchedule().byDate[date];return p?p.items:[]}
 function taskList(rows){if(!rows.length)return '<div class="empty">No lecture entries assigned to this date.</div>';return rows.map(x=>'<div class="task"><input type="checkbox" '+(x.status==='Completed'?'checked':'')+' onchange="app.toggle(\''+x.id+'\',this.checked)"><div style="flex:1"><b>'+esc(x.id+' · '+x.chapter+' — '+x.topic)+'</b><small>'+esc(x.subject)+' · '+esc(x.status)+' · '+fmt(x.plannedDate)+'</small></div><select class="field" style="padding:6px" onchange="app.status(\''+x.id+'\',this.value)"><option '+(x.status==='Not Started'?'selected':'')+'>Not Started</option><option '+(x.status==='In Progress'?'selected':'')+'>In Progress</option><option '+(x.status==='Completed'?'selected':'')+'>Completed</option></select></div>').join('')}
@@ -374,7 +400,7 @@ function integratedSchedule(){
 }
 function dailyBudgetHTML(entry){
  if(entry.sunday)return 'Sunday: follow the staged weekly test in the Test Log, analyse all questions, repair weak topics and keep the rest of the day lighter. No fixed new-lecture quota.';
- if(entry.revision)return 'Final revision block: aim for 8–9 focused hours, with subject revision, timed sectional practice and error correction. No new source lectures; on 1 May keep recall light and protect sleep.';
+ if(entry.revision)return 'Final revision block: aim for 8–9 focused hours, with subject revision, timed sectional practice and error correction. No new source lectures; on 30 May keep recall light and protect sleep.';
  return '12 hours 15 minutes of focused work on heavy first-pass days: five or six source entries in three lecture blocks (2.5 hours each, 7.5 hours total); NCERT / active recall 1 hour; MCQs / PYQs 1.5 hours; spaced revision + error log 1 hour; buffer 30 minutes. Meal, prayer and rest gaps are shown separately in Daily Routine. Actual video lengths are not in the source PDFs; use a comfortable playback speed only if it preserves understanding. If a block runs long, move remaining work and protect 7–8 hours of sleep.';
 }
 function masterTaskHTML(x){
